@@ -1,0 +1,265 @@
+.menu-poster {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  height: 100svh;
+  overflow: hidden;
+  color: #f2221c;
+}
+
+/* The poster and its torn left edge are one sheet of paper. */
+.menu-poster, .menu-poster-tear-paper {
+  background: #fcf3e6 url("../../assets/menu/poster-paper.webp") repeat;
+  background-size: clamp(420px, 54vw, 900px) auto;
+}
+
+.menu-poster::before, .menu-poster-tear-paper::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(4.831vw, 8.671svh);
+  background: url("../../assets/menu/poster-rim.webp") center bottom / 100% 100% no-repeat;
+}
+
+/* The strip lies over the cooks' photo so the photo's straight bottom cut tucks under the torn edge, as on the printed poster. */
+.menu-poster::before {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* One root for the poster and its torn edge: HorizontalPan takes its panels from Children.toArray, which would flatten a fragment. */
+.menu-poster-sheet {
+  position: relative;
+}
+
+/* The torn left edge leads the poster across the white page during the pan (same media as PAN_MEDIA in horizontal-pan.tsx) and is off screen once the poster lands.
+   Its paper tiles end where the poster's begin, and its rim is a mirror copy of the poster's rim, so nothing jumps at the join. */
+.menu-poster-tear {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-poster-tear {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    /* Tucked 1px under the poster so its shadow never shows through the join. */
+    right: calc(100% - 1px);
+    width: 7svh;
+    pointer-events: none;
+    filter: drop-shadow(-3px 0 6px rgb(20 20 20 / 0.3));
+  }
+}
+
+.menu-poster-tear-paper {
+  position: absolute;
+  inset: 0;
+  background-position: right top;
+  mask: url("../../assets/menu/torn-edge-left.webp") 0 0 / 100% 100% no-repeat;
+}
+
+.menu-poster-tear-paper::before {
+  left: 100%;
+  right: auto;
+  width: 100vw;
+  transform-origin: 0 100%;
+  transform: scaleX(-1);
+}
+
+.menu-poster-board {
+  position: relative;
+  width: min(100%, 179.48svh);
+  height: 100%;
+  container-type: inline-size;
+}
+
+.menu-poster-heading, .menu-poster-chef, .menu-poster-index {
+  position: absolute;
+}
+
+.menu-poster-heading {
+  top: 21.387%;
+  left: 2.2%;
+  width: 28.5%;
+}
+
+.menu-poster-caption {
+  width: 56.751%;
+  margin: 4.008% 0 0 3.797%;
+}
+
+.menu-poster-chef {
+  bottom: 0;
+  left: 20.5%;
+  width: 52%;
+  pointer-events: none;
+}
+
+.menu-poster-chef img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.menu-poster-chef-print {
+  position: relative;
+}
+
+.menu-poster-chef-print img:not(:first-child) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.menu-poster-index {
+  top: 23.844%;
+  left: 75.201%;
+  width: 23.591%;
+}
+
+.menu-poster-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-poster-cta {
+  display: grid;
+  align-content: start;
+  width: 48.464%;
+  min-height: 44px;
+  margin-left: auto;
+}
+
+.menu-poster-cta:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .menu-poster-board {
+    width: min(100%, 63svh);
+  }
+
+  .menu-poster-heading {
+    top: 15%;
+    left: 2.5%;
+    width: 64%;
+  }
+
+  .menu-poster-caption {
+    width: 59%;
+    margin-top: 3%;
+    margin-left: 1.8%;
+  }
+
+  /* Widest the cooks can be while their caps stay below the index list, which ends near 37% of the height plus 0.64 board widths. */
+  .menu-poster-chef {
+    left: 3%;
+    width: min(94%, calc(84svh - 86cqw));
+  }
+
+  .menu-poster-index {
+    top: 37%;
+    right: 3%;
+    left: auto;
+    width: 43%;
+  }
+
+  .menu-poster::before, .menu-poster-tear-paper::before {
+    height: 5%;
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .menu-poster-board { --play: paused; }
+  .menu-poster-board [data-inview] { --play: running; }
+
+  .menu-poster-title, .menu-poster-caption, .menu-poster-rows li {
+    animation: menu-print-in 560ms cubic-bezier(.2,.72,.25,1) both var(--play);
+  }
+
+  .menu-poster-caption { animation-delay: 150ms; }
+  .menu-poster-rows li:nth-child(2) { animation-delay: 90ms; }
+  .menu-poster-rows li:nth-child(3) { animation-delay: 180ms; }
+  .menu-poster-rows li:nth-child(4) { animation-delay: 270ms; }
+
+  .menu-poster-chef-print {
+    transform-origin: 50% 100%;
+    animation: menu-chef-in 800ms cubic-bezier(.18,.9,.3,1) both var(--play);
+  }
+
+  /* The three prints differ only along the red outline and show one at a time, so the edge boils like the hero's frame. */
+  .menu-poster-chef-print img {
+    animation: menu-chef-boil 1.2s steps(1, end) infinite;
+  }
+
+  .menu-poster-chef-print img:nth-child(2) { animation-delay: -0.8s; }
+  .menu-poster-chef-print img:nth-child(3) { animation-delay: -0.4s; }
+
+  .menu-poster-cta svg {
+    animation: menu-arrow-nudge 3.5s 800ms ease-in-out infinite var(--play);
+    transition: translate 180ms ease-out;
+  }
+
+  .menu-poster-cta:is(:hover, :focus-visible) svg {
+    animation-play-state: paused;
+    translate: 5% 0;
+  }
+
+  /* Stepped boil like the hero's bursts, out of phase so the prints never move together. */
+  .menu-poster::before, .menu-poster-tear-paper::before {
+    transform-origin: 0 100%;
+    animation: menu-rim-boil 0.6s steps(1, end) infinite;
+  }
+
+  .menu-poster-heading {
+    animation: menu-boil 0.6s steps(1, end) -0.4s infinite;
+  }
+
+  /* Idle loop on the Reveal wrapper, so it adds to the entry on the images inside. */
+  .menu-poster-chef {
+    transform-origin: 50% 100%;
+    animation: menu-chef-breathe 4.2s 800ms ease-in-out infinite var(--play);
+  }
+}
+
+@keyframes menu-print-in {
+  from { clip-path: inset(0 100% 0 0); transform: translateX(-1.5%); }
+  to { clip-path: inset(0); transform: none; }
+}
+
+@keyframes menu-chef-in {
+  from { transform: translateY(16%) rotate(-2deg); }
+  to { transform: none; }
+}
+
+@keyframes menu-arrow-nudge {
+  0%, 65%, 100% { transform: none; }
+  78% { transform: translateX(5%); }
+}
+
+@keyframes menu-boil {
+  0%, 100% { transform: none; }
+  33% { transform: rotate(0.5deg) scale(1.008); }
+  66% { transform: rotate(-0.4deg) scale(0.996); }
+}
+
+@keyframes menu-rim-boil {
+  0%, 100% { scale: 1; }
+  33% { scale: 1.015 1.08; }
+  66% { scale: 1.01 0.94; }
+}
+
+@keyframes menu-chef-breathe {
+  0%, 100% { transform: none; }
+  50% { transform: scale(1.015) rotate(0.6deg); }
+}
+
+@keyframes menu-chef-boil {
+  0% { opacity: 1; }
+  33.333%, 100% { opacity: 0; }
+}

@@ -1,0 +1,48 @@
+.sea-creature {
+  width: 100%;
+  overflow: hidden;
+}
+
+.sea-creature-atlas {
+  display: block;
+  width: 800%;
+  max-width: none;
+  height: auto;
+  animation: sea-creature-frames steps(8, end) infinite;
+}
+
+@keyframes sea-creature-frames {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sea-travel-swim {
+    animation: sea-travel-swim 12s linear infinite;
+  }
+
+  .sea-travel-cruise {
+    animation: sea-travel-cruise 40s linear infinite;
+  }
+
+  @keyframes sea-travel-swim {
+    from { translate: -35vw 0; }
+    to { translate: 125vw 0; }
+  }
+
+  @keyframes sea-travel-cruise {
+    from { translate: -70vw 0; }
+    to { translate: 125vw 0; }
+  }
+}
+
+[data-sea-active="false"],
+[data-sea-active="false"] * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-creature-atlas {
+    animation: none;
+  }
+}

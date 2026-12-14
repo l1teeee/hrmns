@@ -1,0 +1,87 @@
+.faces-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: #e7e7e7;
+}
+
+.faces-paper {
+  z-index: -1;
+  object-fit: cover;
+}
+
+.faces-key-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.faces-grid {
+  --cell: min(10.5vw, 13svh);
+  display: grid;
+  grid-template-columns: repeat(4, var(--cell));
+  grid-auto-rows: var(--cell);
+  justify-content: center;
+  align-content: center;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .faces-grid {
+    --cell: min(15vw, 13svh);
+  }
+}
+
+.faces-cell {
+  position: relative;
+}
+
+/* The art box is 150% of the cell: the 256px art leaves a margin around the face, so the box overflows its cell while keeping a gap between neighbours. */
+.faces-face {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  max-width: none;
+  height: 150%;
+  translate: -50% -50%;
+  filter: url(#faces-key);
+}
+
+.faces-cell[data-hidden] {
+  opacity: 0;
+}
+
+/* Once the collage takes over, the faces are gone. */
+.faces-section[data-phase="events"] .faces-cell {
+  opacity: 0;
+}
+
+/* Faces cut in one by one when the section scrolls into view. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .faces-cell {
+    animation: faces-cut 1ms steps(1, end) var(--delay) backwards paused;
+  }
+
+  .faces-grid[data-inview] .faces-cell {
+    animation-play-state: running;
+  }
+
+  /* The faces cut out one by one, a beat before the collage cuts in. */
+  .faces-section[data-phase="events"] .faces-cell {
+    opacity: 1;
+    animation: faces-out 1ms steps(1, end) calc(var(--delay) * .5) forwards;
+  }
+}
+
+@keyframes faces-cut {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Both ends are 0 so the cut never depends on the animation reaching exactly progress 1. */
+@keyframes faces-out {
+  from, to { opacity: 0; }
+}

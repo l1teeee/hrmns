@@ -1,0 +1,358 @@
+.local-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+}
+
+.local-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  --card-size: max(22.5vw, 34.5svh);
+  --feature-h: min(50svh, 92vw);
+  /* Largest the spotlight frame may grow: clear of the top/bottom and 1.5rem from the sides (frame is 3:4). */
+  --feature-max-h: min(86svh, calc((100vw - 3rem) * 4 / 3));
+}
+
+.local-collage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.local-stage[data-phase="spotlight"] .local-collage {
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+/* Dims the whole collage so the title reads over any photo. */
+.local-collage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / .55);
+}
+
+.local-card {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(var(--card-size) * var(--scale));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: var(--angle);
+  overflow: hidden;
+  background: #262626;
+}
+
+.local-feature {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  height: var(--feature-h);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #141414;
+  opacity: 0;
+  scale: .92;
+  pointer-events: none;
+  transition: opacity 260ms ease, scale 380ms ease;
+}
+
+.local-stage[data-phase="spotlight"] .local-feature {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 480ms ease 120ms, scale 650ms cubic-bezier(.22, 1, .36, 1) 120ms;
+}
+
+.local-photo {
+  object-fit: cover;
+}
+
+/* Centres every punch-in on the tiger sign above the shutter. */
+.local-feature .local-photo {
+  transform-origin: 50% 34%;
+}
+
+/* Film grain over each print; oversized so the jitter below never shows an edge. */
+.local-card::after,
+.local-feature::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: .32;
+  pointer-events: none;
+}
+
+.local-title {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  width: min(61%, 122svh);
+  margin: 0;
+  transition: translate 650ms cubic-bezier(.22, 1, .36, 1), scale 650ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.local-stage[data-phase="spotlight"] .local-title {
+  translate: 0 calc(-.5 * var(--feature-h) - 11svh);
+  scale: .48;
+}
+
+.local-title::before {
+  content: "";
+  display: block;
+  aspect-ratio: 5 / 1;
+  background: #fff28b;
+  mask: url("../../assets/local/local-title.svg") center / contain no-repeat;
+}
+
+.local-location {
+  /* Height the action row adds, used to keep the label where it was. */
+  --actions-extra: 3.35rem;
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  padding: 0 1.25rem;
+  font-style: normal;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 calc(.5 * var(--feature-h) + 11.5svh + .5 * var(--actions-extra));
+  pointer-events: none;
+  transition: opacity 260ms ease, translate 400ms ease, visibility 0s linear 260ms;
+}
+
+.local-stage[data-phase="spotlight"] .local-location {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 calc(.5 * var(--feature-h) + 8.5svh + .5 * var(--actions-extra));
+  pointer-events: auto;
+  transition: opacity 450ms ease 200ms, translate 600ms cubic-bezier(.22, 1, .36, 1) 160ms, visibility 0s linear 0s;
+}
+
+.local-location-label {
+  font-family: var(--font-oswald), Arial, sans-serif;
+  font-size: clamp(.72rem, 1.35vmin, .88rem);
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: #fff28b;
+}
+
+.local-location-address {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-inter-tight), Arial, sans-serif;
+  font-size: clamp(1rem, 2.2vmin, 1.35rem);
+  font-weight: 600;
+  letter-spacing: .03em;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+
+.local-location-address:hover,
+.local-location-address:focus-visible {
+  color: #fff28b;
+}
+
+.local-location-address:focus-visible,
+.local-location-action:focus-visible {
+  outline: 2px solid #fff28b;
+  outline-offset: 4px;
+}
+
+.local-location [data-tooltip] {
+  position: relative;
+}
+
+.local-location [data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + .55rem);
+  left: 50%;
+  translate: -50% 4px;
+  padding: .35rem .65rem;
+  border-radius: .35rem;
+  background: #fff28b;
+  color: #000;
+  font-family: var(--font-oswald), Arial, sans-serif;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, translate 160ms ease;
+}
+
+.local-location [data-tooltip]:hover::after,
+.local-location [data-tooltip]:focus-visible::after,
+.local-location [data-status]::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.local-location-actions {
+  display: flex;
+  gap: .6rem;
+  margin-top: .5rem;
+}
+
+.local-location-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid rgb(255 242 139 / .55);
+  border-radius: 999px;
+  font-family: var(--font-oswald), Arial, sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #fff28b;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.local-location-action:hover,
+.local-location-action:focus-visible {
+  background: #fff28b;
+  border-color: #fff28b;
+  color: #000;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .local-stage { --card-size: max(34.5vw, 22.5svh); }
+  .local-card { top: var(--portrait-y); left: var(--portrait-x); }
+  .local-title { width: min(79%, 85svh); }
+
+  .local-stage[data-phase="spotlight"] .local-title {
+    translate: 0 calc(-.5 * var(--feature-h) - 9.5svh);
+    scale: .68;
+  }
+}
+
+/* The clip builds the collage in hard cuts, one print at a time. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .local-card:nth-child(n + 5) {
+    animation: local-card-cut 1ms steps(1, end) var(--delay) backwards paused;
+  }
+
+  .local-stage[data-inview] .local-card:nth-child(n + 5) {
+    animation-play-state: running;
+  }
+
+  .local-stage[data-looped] .local-card {
+    animation: local-card-cut 1ms steps(1, end) var(--delay) backwards running;
+  }
+
+  .local-stage[data-phase="spotlight"] .local-card {
+    animation: none;
+  }
+
+  .local-stage[data-phase="spotlight"] .local-feature {
+    animation: local-frame-grow var(--spotlight-duration) linear both;
+  }
+
+  .local-stage[data-phase="spotlight"] .local-feature .local-photo {
+    animation: local-punch-in var(--spotlight-duration) linear both;
+  }
+
+  /* The location block steps down on the same cuts as the frame. */
+  .local-stage[data-phase="spotlight"] .local-location {
+    animation: local-location-drop var(--spotlight-duration) linear both;
+  }
+
+  .local-card::after,
+  .local-feature::after {
+    animation: local-grain 600ms steps(1, end) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .local-location {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 38svh;
+    padding: .55rem 1.1rem;
+    border-radius: 1.25rem;
+    background: rgb(0 0 0 / .72);
+    pointer-events: auto;
+  }
+}
+
+@keyframes local-grain {
+  0% { translate: 0 0; }
+  20% { translate: -7% 4%; }
+  40% { translate: 5% -6%; }
+  60% { translate: -4% -3%; }
+  80% { translate: 6% 5%; }
+}
+
+@keyframes local-card-cut {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Each framing creeps in slowly, then hard-cuts to a tighter one. */
+@keyframes local-punch-in {
+  0% { scale: 1; }
+  24.99% { scale: 1.02; }
+  25% { scale: 1.08; }
+  49.99% { scale: 1.1; }
+  50% { scale: 1.18; }
+  74.99% { scale: 1.2; }
+  75% { scale: 1.3; }
+  100% { scale: 1.33; }
+}
+
+/* The frame jumps to a bigger size on the same cuts as the photo. */
+@keyframes local-frame-grow {
+  0% { height: calc(var(--feature-h) * .7); }
+  24.99% { height: calc(var(--feature-h) * .73); }
+  25% { height: var(--feature-h); }
+  49.99% { height: calc(var(--feature-h) * 1.03); }
+  50% { height: calc(var(--feature-h) * 1.22); }
+  74.99% { height: calc(var(--feature-h) * 1.25); }
+  75% { height: calc(var(--feature-h) * 1.45); }
+  100% { height: calc(var(--feature-h) * 1.49); }
+}
+
+@keyframes local-location-drop {
+  0%, 74.99% { transform: translateY(0); }
+  75%, 100% { transform: translateY(4svh); }
+}
+
+@media (forced-colors: active) {
+  .local-title::before { display: none; }
+  .local-title span {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    text-align: center;
+    font: bold 2rem/1.1 sans-serif;
+  }
+}

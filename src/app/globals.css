@@ -1,0 +1,722 @@
+@import "tailwindcss";
+
+@custom-variant stage {
+  @media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
+    @slot;
+  }
+}
+
+@theme {
+  --color-background: #fc7eb1;
+  --color-foreground: #141414;
+  --color-bubblegum: #f5a3d5;
+  --color-paper-pink: #fc7eb1;
+  --color-electric: #ff2020;
+  --color-butter: #f3d47a;
+  --color-ink: #141414;
+  --color-paper: #f5e5c3;
+  --color-paper-rim: #fddccc;
+  --color-cobalt: #174a85;
+  --font-sans: var(--font-inter-tight), Arial, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-hand: var(--font-kalam), "Comic Sans MS", cursive;
+  --font-nav: var(--font-oswald), "Arial Narrow", sans-serif;
+
+  --animate-hero-drop: hero-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-hero-burst: hero-burst 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-hero-slam: hero-slam 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+  --animate-hero-swipe: hero-swipe 0.45s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-hero-rise: hero-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-pop: hero-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-hero-sun-in: hero-sun-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  --animate-hero-cart-in: hero-cart-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-shadow-in: hero-shadow-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-fish-in: hero-fish-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  --animate-hero-star-in: hero-star-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-hero-sun-sway: hero-sun-sway 5s ease-in-out infinite;
+  --animate-hero-boil: hero-boil 0.6s steps(1, end) infinite;
+  --animate-hero-edge-b: hero-edge-b 1s ease-in-out infinite;
+  --animate-hero-edge-c: hero-edge-c 1s ease-in-out infinite;
+  --animate-hero-twinkle: hero-twinkle 2.4s ease-in-out infinite;
+  --animate-hero-wiggle: hero-wiggle 0.45s ease-in-out;
+  --animate-hero-cloud-in: hero-cloud-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-cta-shake: cta-shake 3.4s ease-in-out infinite;
+  --animate-cta-lines: cta-lines 3.4s ease-out infinite;
+  --animate-cta-flash: cta-flash 3.4s steps(1, end) infinite;
+  --animate-cta-nudge: cta-nudge 3.4s ease-in-out infinite;
+
+  @keyframes hero-drop {
+    from { opacity: 0; transform: translateY(-60%); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-burst {
+    from { opacity: 0; transform: scale(0.3) rotate(-18deg); }
+    70% { opacity: 1; transform: scale(1.06) rotate(2deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-slam {
+    from { opacity: 0; transform: translateX(-35%) skewX(18deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-swipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes hero-rise {
+    from { opacity: 0; transform: translateY(40%); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-pop {
+    from { opacity: 0; scale: 0.5; }
+    70% { opacity: 1; scale: 1.08; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes hero-sun-in {
+    from { opacity: 0; transform: translateY(-50%) rotate(-120deg) scale(0.3); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-cart-in {
+    from { opacity: 0; transform: translateX(45%) rotate(4deg); }
+    65% { opacity: 1; transform: translateX(-3%) rotate(-1.5deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-shadow-in {
+    from { opacity: 0; transform: scaleX(0.2); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-fish-in {
+    from { opacity: 0; transform: translateY(70%) rotate(18deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-star-in {
+    from { opacity: 0; transform: scale(0) rotate(-120deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes hero-sun-sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(7deg); }
+  }
+  @keyframes hero-boil {
+    0%, 100% { transform: none; }
+    33% { transform: rotate(0.5deg) scale(1.008); }
+    66% { transform: rotate(-0.4deg) scale(0.996); }
+  }
+  @keyframes hero-edge-b {
+    0%, 21.33% { opacity: 0; }
+    33.33%, 88% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes hero-edge-c {
+    0%, 54.66% { opacity: 0; }
+    66.66%, 88% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes hero-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.22) rotate(18deg); }
+  }
+  @keyframes hero-wiggle {
+    0%, 100% { rotate: -2deg; }
+    30% { rotate: 2deg; }
+    70% { rotate: -5deg; }
+  }
+  @keyframes hero-cloud-in {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes cta-shake {
+    0%, 72%, 100% { rotate: 0deg; scale: 1; }
+    76% { rotate: -4deg; scale: 1.08; }
+    80% { rotate: 3deg; scale: 1.08; }
+    84% { rotate: -2deg; scale: 1.04; }
+    88% { rotate: 1deg; scale: 1; }
+    92% { rotate: 0deg; scale: 1; }
+  }
+  @keyframes cta-lines {
+    0%, 72% { opacity: 0; scale: 0.3; }
+    77% { opacity: 1; scale: 1.15; }
+    86% { opacity: 1; scale: 1; }
+    92%, 100% { opacity: 0; scale: 1.25; }
+  }
+  @keyframes cta-flash {
+    0%, 90%, 100% { background-color: var(--color-paper); }
+    74% { background-color: var(--color-butter); }
+  }
+  @keyframes cta-nudge {
+    0%, 56%, 100% { transform: translate(0, 0); }
+    62% { transform: translate(0.16em, -0.16em); }
+    68% { transform: translate(0, 0); }
+  }
+  --color-cream: #fde9ca;
+  --color-hot-pink: #fb084f;
+  --color-marigold: #fdc203;
+  --color-royal: #033fb2;
+  --font-brush: var(--font-bangers), Impact, "Arial Narrow", sans-serif;
+  --font-serif: var(--font-libre-baskerville), Georgia, "Times New Roman", serif;
+  --font-geo: var(--font-montserrat), Arial, sans-serif;
+
+  --color-chili: #d21a16;
+  --color-forest: #1b3717;
+  --color-menu-paper: #fbe0b8;
+  --font-round: var(--font-baloo), "Arial Rounded MT Bold", Arial, sans-serif;
+
+  --animate-menu-flame: menu-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both, menu-flicker 1.2s steps(1, end) 0.7s infinite;
+  --animate-menu-lines: menu-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both, menu-pulse 1.6s ease-in-out 0.75s infinite;
+  --animate-menu-surfer: menu-slide-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both, menu-bob 3.6s ease-in-out 1.1s infinite;
+  --animate-menu-lime: menu-roll 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both, menu-spin 18s linear 1.35s infinite;
+  --animate-menu-cocktail: menu-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both, menu-sway 4.2s ease-in-out 1.15s infinite;
+  --animate-menu-fish: menu-leap 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) 0.65s both, menu-flop 4.6s ease-in-out 1.45s infinite;
+  --animate-menu-star: menu-spin-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both, menu-twinkle 2.4s ease-in-out infinite;
+  --animate-menu-swipe: menu-swipe 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.9s both;
+  --animate-menu-rule: menu-draw-x 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-menu-divider: menu-draw-y 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+  --animate-menu-row: menu-slide-back 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-menu-dots: menu-swipe 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-menu-num: menu-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-menu-oval: menu-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both;
+  --animate-menu-label: menu-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  --animate-menu-arrow: menu-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both, menu-nudge 3.4s ease-in-out 1.4s infinite;
+  --animate-menu-shake: menu-shake 3.4s ease-in-out 1.4s infinite;
+  --animate-menu-cta-lines: menu-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both, menu-cta-pulse 3.4s ease-out 1.4s infinite;
+
+  /* Entry keyframes animate transform/opacity/clip-path; idle loops animate the separate translate/rotate/scale properties, so both compose. */
+  @keyframes menu-pop {
+    from { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+    70% { opacity: 1; transform: scale(1.06) rotate(1deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-flicker {
+    0%, 100% { scale: 1 1; rotate: 0deg; }
+    25% { scale: 1.012 1.03; rotate: -0.5deg; }
+    50% { scale: 0.995 1.01; rotate: 0.4deg; }
+    75% { scale: 1.008 0.99; rotate: -0.2deg; }
+  }
+  @keyframes menu-pulse {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.18; }
+  }
+  @keyframes menu-slide-in {
+    from { opacity: 0; transform: translateX(-35%) rotate(-4deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-bob {
+    0%, 100% { translate: 0 0; rotate: -1deg; }
+    50% { translate: 0 -2.5%; rotate: 1.2deg; }
+  }
+  @keyframes menu-roll {
+    from { opacity: 0; transform: translateX(80%) rotate(240deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-spin {
+    to { rotate: 360deg; }
+  }
+  @keyframes menu-sway {
+    0%, 100% { rotate: -3deg; }
+    50% { rotate: 3deg; }
+  }
+  @keyframes menu-leap {
+    from { opacity: 0; transform: translateY(60%) rotate(16deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-flop {
+    0%, 64%, 100% { rotate: 0deg; translate: 0 0; }
+    70% { rotate: -7deg; translate: 0 -8%; }
+    78% { rotate: 5deg; translate: 0 -4%; }
+    86% { rotate: -3deg; translate: 0 0; }
+    93% { rotate: 1deg; translate: 0 0; }
+  }
+  @keyframes menu-spin-in {
+    from { opacity: 0; transform: scale(0) rotate(-140deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-twinkle {
+    0%, 100% { scale: 1; rotate: 0deg; }
+    50% { scale: 1.25; rotate: 25deg; }
+  }
+  @keyframes menu-swipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes menu-draw-x {
+    from { transform: scaleX(0); }
+    to { transform: none; }
+  }
+  @keyframes menu-draw-y {
+    from { transform: scaleY(0); }
+    to { transform: none; }
+  }
+  @keyframes menu-slide-back {
+    from { opacity: 0; transform: translateX(14%); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes menu-rise {
+    from { opacity: 0; transform: translateY(35%); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-nudge {
+    0%, 56%, 100% { translate: 0 0; }
+    62% { translate: 0.22em 0; }
+    68% { translate: 0 0; }
+  }
+  @keyframes menu-shake {
+    0%, 72%, 100% { rotate: 0deg; scale: 1; }
+    76% { rotate: -4deg; scale: 1.08; }
+    80% { rotate: 3deg; scale: 1.08; }
+    84% { rotate: -2deg; scale: 1.04; }
+    88% { rotate: 1deg; scale: 1; }
+    92% { rotate: 0deg; scale: 1; }
+  }
+  @keyframes menu-cta-pulse {
+    0%, 72%, 100% { scale: 1; }
+    77% { scale: 1.3; }
+    86% { scale: 1; }
+  }
+  --animate-story-grain: story-grain 0.6s steps(1, end) infinite;
+  --animate-story-heave: story-heave 2.6s ease-in-out infinite;
+  --animate-story-wave-drift: story-wave-drift 6s ease-in-out infinite alternate;
+
+  @keyframes story-grain {
+    0%, 100% { background-position: 0 0; }
+    25% { background-position: 37px 61px; }
+    50% { background-position: -53px 19px; }
+    75% { background-position: 21px -47px; }
+  }
+  @keyframes story-heave {
+    0%, 100% { scale: 1 1; }
+    50% { scale: 1 1.08; }
+  }
+  @keyframes story-wave-drift {
+    from { translate: 0 0; }
+    to { translate: -3% 0; }
+  }
+
+  /* Story entrances: each token plays its entry once when the section is uncovered; idle motion is only the fish and wave frame loops, the wave drift and the burst boil. */
+  --animate-story-eyebrow-in: hero-burst 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  --animate-story-del-mar-in: story-slam-in 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) 0.3s both;
+  --animate-story-barrio-in: hero-burst 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+  --animate-story-copy-in: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
+  --animate-story-tagline-in: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
+  --animate-story-skyline-in: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-story-volcano-in: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  --animate-story-sun-in: story-sun-rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  --animate-story-cloud-left-in: story-cloud-left-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  --animate-story-cloud-right-in: story-cloud-right-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+  --animate-story-waves-in: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  --animate-story-fish-in: hero-fish-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.4s both;
+  --animate-story-photo-in: story-photo-drop 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) 0.5s both;
+  --animate-story-citrus-in: story-roll-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.65s both;
+
+  @keyframes story-slam-in {
+    from { opacity: 0; transform: translateX(45%) skewX(-16deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes story-sun-rise {
+    from { transform: translateY(60%); }
+    to { transform: none; }
+  }
+  @keyframes story-cloud-left-in {
+    from { opacity: 0; transform: translateX(-60%); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes story-cloud-right-in {
+    from { opacity: 0; transform: translateX(60%); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes story-photo-drop {
+    from { opacity: 0; transform: translateY(-25%) rotate(-14deg) scale(1.15); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes story-roll-in {
+    from { opacity: 0; transform: translateX(-70%) rotate(-200deg); }
+    to { opacity: 1; transform: none; }
+  }
+
+  --color-sea: #0b4ccc;
+  --color-sea-deep: #08318f;
+  --animate-wipe-sway: wipe-sway 3.4s ease-in-out infinite;
+  --animate-wipe-bubble: wipe-bubble 9s ease-in infinite;
+  --animate-water-swim: water-swim 12s linear infinite;
+  --animate-water-wiggle: water-wiggle 1.6s ease-in-out infinite;
+  --animate-water-sway: water-sway 5s ease-in-out infinite;
+  --animate-water-float: water-float 4.5s ease-in-out infinite;
+  --animate-water-pulse: water-pulse 2.4s ease-in-out infinite;
+  --animate-water-scuttle: water-scuttle 6s ease-in-out infinite;
+  --animate-water-glide: water-glide 3.8s ease-in-out infinite;
+  --animate-water-cruise: water-cruise 40s linear infinite;
+  --animate-water-flap: water-flap 2.6s ease-in-out infinite;
+  --animate-water-spin: water-spin 26s linear infinite;
+  --animate-water-puff: water-puff 4s ease-in-out infinite;
+  --animate-water-peek: water-peek 3.4s ease-in-out infinite;
+  --animate-water-breathe: water-breathe 4.5s ease-in-out infinite;
+  --animate-water-rays: water-rays 7s ease-in-out infinite;
+  --animate-water-plankton: water-plankton 12s linear infinite;
+
+  @keyframes wipe-sway {
+    0%, 100% { translate: -1.5% 0; }
+    50% { translate: 1.5% 0; }
+  }
+  @keyframes wipe-bubble {
+    0% { translate: 0 0; scale: 0.6; opacity: 0; }
+    15% { opacity: 0.9; }
+    100% { translate: 2vw -95lvh; scale: 1.15; opacity: 0; }
+  }
+  @keyframes water-swim {
+    from { translate: -15vw 0; }
+    to { translate: 105vw 0; }
+  }
+  @keyframes water-wiggle {
+    0%, 100% { translate: 0 0; rotate: -3deg; }
+    50% { translate: 0 -12%; rotate: 3deg; }
+  }
+  @keyframes water-sway {
+    0%, 100% { rotate: -4deg; }
+    50% { rotate: 4deg; }
+  }
+  @keyframes water-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -12%; }
+  }
+  @keyframes water-pulse {
+    0%, 100% { scale: 1 1; }
+    50% { scale: 1.06 0.9; }
+  }
+  @keyframes water-scuttle {
+    0%, 100% { translate: -30% 0; }
+    45%, 55% { translate: 30% 0; }
+  }
+  @keyframes water-glide {
+    0%, 100% { translate: 0 0; rotate: -3deg; }
+    50% { translate: 0 -8%; rotate: 3deg; }
+  }
+  @keyframes water-cruise {
+    from { translate: -45vw 0; }
+    to { translate: 115vw 0; }
+  }
+  @keyframes water-flap {
+    0%, 100% { scale: 1 1; }
+    50% { scale: 1 0.78; }
+  }
+  @keyframes water-spin {
+    from { rotate: 0deg; }
+    to { rotate: 360deg; }
+  }
+  @keyframes water-puff {
+    0%, 30% { scale: 0.78; }
+    45%, 75% { scale: 1.12; }
+    90%, 100% { scale: 0.78; }
+  }
+  @keyframes water-peek {
+    0%, 100% { scale: 1 0.9; rotate: -4deg; }
+    50% { scale: 1 1.06; rotate: 4deg; }
+  }
+  @keyframes water-breathe {
+    0%, 100% { scale: 1 1; }
+    50% { scale: 1.04 0.96; }
+  }
+  @keyframes water-rays {
+    0%, 100% { opacity: 0.15; translate: -1.5vw 0; }
+    50% { opacity: 0.45; translate: 1.5vw 0; }
+  }
+  @keyframes water-plankton {
+    0% { translate: 0 0; opacity: 0; }
+    15% { opacity: 0.8; }
+    85% { opacity: 0.8; }
+    100% { translate: 5vw -14vh; opacity: 0; }
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+@utility paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 320px 320px;
+}
+
+@utility ink-worn {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'240'%20height%3D'240'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.75'%20numOctaves%3D'2'%20seed%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-9%207'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'240'%20height%3D'240'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.75'%20numOctaves%3D'2'%20seed%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-9%207'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask-size: 240px 240px;
+  mask-size: 240px 240px;
+}
+
+@utility ink-worn-heavy {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'260'%20height%3D'260'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.6'%20numOctaves%3D'2'%20seed%3D'7'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-6%204.4'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'260'%20height%3D'260'%3E%3Cfilter%20id%3D'w'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.6'%20numOctaves%3D'2'%20seed%3D'7'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-6%204.4'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23w)'%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask-size: 260px 260px;
+  mask-size: 260px 260px;
+}
+
+/* Stacked hard shadows read as a solid extrusion; the last cobalt step is the misregistered print edge.
+   Offsets are set before the headline's skew and vertical stretch, which turn them right and down on screen. */
+@utility title-depth {
+  text-shadow:
+    0.0095em 0.0045em 0 var(--color-ink),
+    0.019em 0.009em 0 var(--color-ink),
+    0.0285em 0.0135em 0 var(--color-ink),
+    0.038em 0.018em 0 var(--color-ink),
+    0.0475em 0.0225em 0 var(--color-ink),
+    0.057em 0.027em 0 var(--color-ink),
+    0.0665em 0.0315em 0 var(--color-cobalt);
+}
+
+@utility paper-edge {
+  border-style: solid;
+  border-width: clamp(24px, 5.6vmin, 64px);
+  border-image-slice: 48;
+  border-image-repeat: stretch;
+}
+
+@utility paper-edge-wide {
+  border-style: solid;
+  border-width: calc(clamp(24px, 5.6vmin, 64px) * 74 / 48);
+  border-image-slice: 74;
+  border-image-repeat: stretch;
+}
+
+@utility ticket-notch {
+  mask:
+    radial-gradient(circle at 0 50%, transparent 0.42em, #000 calc(0.42em + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 0.42em, #000 calc(0.42em + 0.5px)) right / 51% 100% no-repeat;
+}
+
+@utility sticker-halo {
+  --halo: max(3px, 0.6cqw);
+  filter:
+    drop-shadow(var(--halo) 0 0 var(--color-paper))
+    drop-shadow(calc(-1 * var(--halo)) 0 0 var(--color-paper))
+    drop-shadow(0 var(--halo) 0 var(--color-paper))
+    drop-shadow(0 calc(-1 * var(--halo)) 0 var(--color-paper));
+}
+
+
+/* The page scrolls but shows no scrollbar. */
+html {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mouse pointers only; the keyword after each url() is the fallback when the image cannot load. */
+@layer base {
+  @media (pointer: fine) {
+    html {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3L4 25L10 19.5L14 28L18.5 26L14.5 17.5L22 17.5Z' fill='none' stroke='%23fde9ca' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M4 3L4 25L10 19.5L14 28L18.5 26L14.5 17.5L22 17.5Z' fill='%23fb084f' stroke='%23141414' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto;
+    }
+
+    a[href],
+    button:not(:disabled),
+    [role="button"],
+    summary,
+    label[for] {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-8 -8 116 116'%3E%3Cpath d='M50 4C54 36 64 46 96 50C64 54 54 64 50 96C46 64 36 54 4 50C36 46 46 36 50 4Z' fill='%23fde9ca' stroke='%23fde9ca' stroke-width='18' stroke-linejoin='round'/%3E%3Cpath d='M50 4C54 36 64 46 96 50C64 54 54 64 50 96C46 64 36 54 4 50C36 46 46 36 50 4Z' fill='%23fdc203' stroke='%23141414' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16, pointer;
+    }
+  }
+}
+
+/* Menu section: entry animations hold their first frame until a Reveal wrapper marks its block as in view.
+   Unlayered on purpose, so they win over the animation shorthand set by the animate-* utilities. */
+.menu-await {
+  animation-play-state: paused;
+}
+
+[data-inview] .menu-await {
+  animation-play-state: running;
+}
+
+/* Story section: same hold as the menu, released when WaveWipe marks [data-wipe-reveal] with data-inview as the water drains. Unlayered on purpose, like .menu-await. */
+.story-await {
+  animation-play-state: paused;
+}
+
+[data-inview] .story-await {
+  animation-play-state: running;
+}
+
+/* Wave wipe between sections: flat sea under the crest art, with the crest art's halftone rhythm. */
+@utility sea-halftone {
+  background-color: var(--color-sea);
+  background-image:
+    radial-gradient(circle, var(--color-sea-deep) 0 1.7px, transparent 2.1px),
+    radial-gradient(circle, color-mix(in srgb, var(--color-cream) 55%, transparent) 0 1.4px, transparent 1.8px);
+  background-size: 9px 9px, 23px 23px;
+  background-position: 0 0, 4px 11px;
+}
+
+/* The crest art fades out over its lowest fifth, where the flat sea sits underneath it. */
+@utility crest-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+/* The loader's print textures and paper shapes sit behind the smaller transparent frames. */
+#loader[data-scene="papel"] .loader-scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/menu/paper-wide.webp") center / cover;
+  filter: grayscale(1) brightness(.71) contrast(2.3);
+  mix-blend-mode: soft-light;
+  opacity: .72;
+}
+
+.loader-grain {
+  opacity: .3;
+}
+
+/* Loader backdrops: the plate settles like a camera when its scene starts; the decor pops in one by one and keeps moving while the scene shows. */
+.loader-decor {
+  --decor-unit: clamp(64px, 14vmin, 160px);
+}
+
+.loader-decor-item {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader-decor-item {
+    opacity: 0;
+  }
+
+  [data-active] .loader-camera {
+    animation: loader-camera 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  [data-active] .loader-decor-item {
+    animation: loader-decor-pop 380ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  }
+
+  [data-active] .loader-decor-spin {
+    animation: loader-decor-spin 2.4s linear infinite;
+  }
+
+  [data-active] .loader-decor-wiggle {
+    animation: loader-decor-wiggle 240ms ease-in-out infinite alternate;
+  }
+
+  [data-active] .loader-decor-float {
+    animation: loader-decor-float 600ms ease-in-out infinite alternate;
+  }
+
+  [data-active] .loader-decor-twinkle {
+    animation: loader-decor-twinkle 380ms ease-in-out infinite alternate;
+  }
+
+  [data-active] .loader-decor-swim {
+    animation: loader-decor-swim 700ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes loader-camera {
+  from {
+    transform: scale(1.12) rotate(-1.5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes loader-decor-pop {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-30deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.15) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes loader-decor-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes loader-decor-wiggle {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes loader-decor-float {
+  from {
+    transform: translateY(-8%);
+  }
+  to {
+    transform: translateY(8%);
+  }
+}
+
+@keyframes loader-decor-twinkle {
+  from {
+    transform: scale(0.75);
+  }
+  to {
+    transform: scale(1.18) rotate(20deg);
+  }
+}
+
+@keyframes loader-decor-swim {
+  from {
+    transform: translateX(18%) rotate(-4deg);
+  }
+  to {
+    transform: translateX(-18%) rotate(4deg);
+  }
+}
+
+/* The loader holds the page: nothing scrolls (wheel, keys or touch) and the hero entrance waits on its first frame until the page is ready. */
+html:not([data-ready]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html:not([data-ready]),
+html:not([data-ready]) body {
+  touch-action: none;
+}
+
+html:not([data-ready]) #inicio,
+html:not([data-ready]) #inicio * {
+  animation-play-state: paused;
+}
+
+/* Receipt tear: teeth cut into one edge, 1.1rem apart and 0.55rem deep. */
+@utility receipt-tear-bottom {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1.1rem 100%;
+}
+@utility receipt-tear-left {
+  mask: conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 50% / 100% 1.1rem;
+}
+@utility receipt-barcode {
+  background: repeating-linear-gradient(90deg, var(--color-ink) 0 2px, transparent 2px 4px, var(--color-ink) 4px 7px, transparent 7px 9px, var(--color-ink) 9px 10px, transparent 10px 13px);
+}
+
+/* Ink outline plus a hard offset shadow, so the pink receipt reads on every section: pink hero, pink story frame, cream menu, black local, grey faces. */
+@utility receipt-outline {
+  filter:
+    drop-shadow(2px 0 0 var(--color-ink))
+    drop-shadow(-2px 0 0 var(--color-ink))
+    drop-shadow(0 2px 0 var(--color-ink))
+    drop-shadow(0 -2px 0 var(--color-ink))
+    drop-shadow(0.3rem 0.35rem 0 var(--color-ink));
+}

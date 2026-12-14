@@ -1,0 +1,287 @@
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image, { type StaticImageData } from "next/image";
+import { Children, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import wall from "@/assets/hero/paper.webp";
+import decorStar from "@/assets/loader/decor/collage-2.webp";
+import decorShrimpCoral from "@/assets/loader/decor/collage-4.webp";
+import decorWave from "@/assets/loader/decor/collage-6.webp";
+import decorShrimpPink from "@/assets/loader/decor/ola-1.webp";
+import decorOnionRing from "@/assets/loader/decor/ola-3.webp";
+import decorTomato from "@/assets/loader/decor/ola-4.webp";
+import decorSparkle from "@/assets/loader/decor/tinta-5.webp";
+import cilantro from "@/assets/story/layers/transition-cilantro.webp";
+import onion from "@/assets/story/layers/transition-onion.webp";
+import paperWhite from "@/assets/transition/paper-white.webp";
+import tearEdge from "@/assets/transition/tear-edge.webp";
+import tearMask from "@/assets/transition/tear-mask.webp";
+import { TearChef, type TearChefMode } from "./tear-chef";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const PAN_MEDIA = "(prefers-reduced-motion: no-preference)";
+// Pinned scroll, in viewport heights, before the pan starts; equals DRAIN_SCREENS in wave-wipe.tsx so the water has drained when the camera moves.
+const PAN_LEAD_IN_SCREENS = 0.65;
+// Scroll distance per pixel of camera travel.
+const PAN_SCROLL_PER_PX = 1.1;
+// Lengths below are in flap widths: the width of the tear art drawn at stage height.
+// The camera travels one stage width plus this much, so the top of the tear has left the screen when the menu lands.
+const PAN_PAST_STAGE = 0.27;
+// The tear runs ahead of the camera (out vs inOut), which keeps the white page open between the tear and the menu.
+const TEAR_EASE = gsap.parseEase("power1.out");
+const CAMERA_EASE = gsap.parseEase("power1.inOut");
+// Share of the camera move the story content follows, so the page being ripped still drifts a little instead of standing dead still.
+const STORY_DRIFT = 0.2;
+// Timeline moments (0..1): the chef rises from below while the tear uncovers him, tosses while the page opens and winks as the menu comes in.
+const CHEF_RISE_AT = 0.06;
+const CHEF_RISE_DURATION = 0.24;
+const CHEF_TOSS_FROM = 0.04;
+const CHEF_WINK_FROM = 0.48;
+
+function chefModeAt(progress: number): TearChefMode {
+  if (progress < CHEF_TOSS_FROM) {
+    return "rest";
+  }
+  return progress < CHEF_WINK_FROM ? "toss" : "wink";
+}
+
+const TRACK_VARS = {
+  "--flap-w": `calc(100svh * ${tearEdge.width / tearEdge.height})`,
+  "--sheet-w": "calc(100% + var(--flap-w))",
+  "--apron-w": `calc(100% + var(--flap-w) * ${PAN_PAST_STAGE})`,
+  "--sheet-mask": `linear-gradient(#000 0 0), url(${tearMask.src})`,
+  "--sheet-mask-size": "calc(100% - var(--flap-w) + 1px) 100%, var(--flap-w) 100%",
+  "--tear-mask": `url(${tearMask.src})`,
+  // The chef on the white page: width from his height (58svh, at most 61vw on portrait screens) and the 1032x1194 frames; right edge 2svh clear of the menu sheet's torn left edge (3.5svh).
+  "--chef-w": "calc(min(58svh, 61vw) * 1032 / 1194)",
+  "--chef-right": "5.5svh",
+} as CSSProperties;
+
+type DecorMotion = "float" | "wiggle" | "spin" | "pulse";
+
+// Pieces on the white page: centre at `right` from the menu's left edge and `top` of the stage height, width in svh; the three lowest sit just left of the chef.
+// `spin` is the rotation they drift through with the scroll; `motion` is their own loop.
+const APRON_DECOR = [
+  { image: decorStar, right: "6vw", top: "10%", width: "8svh", spin: 20, motion: "pulse" },
+  { image: decorTomato, right: "17vw", top: "16%", width: "10svh", spin: 30, motion: "spin" },
+  { image: decorSparkle, right: "24vw", top: "8%", width: "6svh", spin: -15, motion: "pulse" },
+  { image: decorWave, right: "9vw", top: "29%", width: "13svh", spin: -10, motion: "float" },
+  { image: decorShrimpPink, right: "24vw", top: "28%", width: "11svh", spin: 18, motion: "wiggle" },
+  { image: cilantro, right: "31vw", top: "30%", width: "10svh", spin: -18, motion: "wiggle" },
+  { image: decorOnionRing, right: "calc(var(--chef-right) + var(--chef-w) + 6svh)", top: "56%", width: "9svh", spin: 25, motion: "spin" },
+  { image: decorShrimpCoral, right: "calc(var(--chef-right) + var(--chef-w) + 13svh)", top: "75%", width: "11svh", spin: 22, motion: "wiggle" },
+  { image: onion, right: "calc(var(--chef-right) + var(--chef-w) + 22svh)", top: "88%", width: "8svh", spin: 30, motion: "wiggle" },
+] as const satisfies readonly { image: StaticImageData; right: string; top: string; width: string; spin: number; motion: DecorMotion }[];
+
+// Seconds between the start of one piece's loop and the next, so they never move in step.
+const IDLE_STAGGER_S = 0.15;
+
+// Each piece's own loop, on its inner wrapper so it adds to the scroll drift on the outer one.
+const IDLE_LOOPS: Record<DecorMotion, (target: Element, delay: number) => gsap.core.Tween> = {
+  float: (target, delay) => gsap.to(target, { yPercent: -12, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay }),
+  wiggle: (target, delay) => gsap.fromTo(target, { rotation: -9 }, { rotation: 9, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: -1, delay }),
+  spin: (target, delay) => gsap.to(target, { rotation: 360, duration: 10, ease: "none", repeat: -1, delay }),
+  pulse: (target, delay) => gsap.fromTo(target, { scale: 0.88 }, { scale: 1.1, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: -1, delay }),
+};
+
+type HorizontalPanProps = {
+  children: ReactNode;
+};
+
+// Rips the story page diagonally, then pans right to the menu. Reduced motion keeps the sections in normal flow.
+export function HorizontalPan({ children }: HorizontalPanProps) {
+  const [story, menu] = Children.toArray(children);
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const rip = useRef<HTMLDivElement>(null);
+  const sheetContent = useRef<HTMLDivElement>(null);
+  const flap = useRef<HTMLDivElement>(null);
+  const apron = useRef<HTMLDivElement>(null);
+  const storyPanel = useRef<HTMLDivElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
+  const [chefMode, setChefMode] = useState<TearChefMode>("rest");
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(PAN_MEDIA, () => {
+        const stageElement = stage.current;
+        const trackElement = track.current;
+        const ripElement = rip.current;
+        const sheetContentElement = sheetContent.current;
+        const flapElement = flap.current;
+        const apronElement = apron.current;
+        const storyElement = storyPanel.current;
+        const menuElement = menuPanel.current;
+        if (!stageElement || !trackElement || !ripElement || !sheetContentElement || !flapElement || !apronElement || !storyElement || !menuElement) {
+          throw new Error("HorizontalPan needs its stage, panels and tear artwork.");
+        }
+        const chefElement = apronElement.querySelector<HTMLElement>("[data-tear-chef]");
+        if (!chefElement) {
+          throw new Error("HorizontalPan needs the chef on the white page.");
+        }
+        const flapWidth = () => flapElement.offsetWidth;
+        const panDistance = () => stageElement.clientWidth + flapWidth() * PAN_PAST_STAGE;
+        const leadIn = () => window.innerHeight * PAN_LEAD_IN_SCREENS;
+        // Screen travel of the tear: from just off the right edge to just off the left edge.
+        const tearTravel = () => stageElement.clientWidth + flapWidth();
+        const setTrackX = gsap.quickSetter(trackElement, "x", "px");
+        const setRipX = gsap.quickSetter(ripElement, "x", "px");
+        const setSheetContentX = gsap.quickSetter(sheetContentElement, "x", "px");
+        const progress = { value: 0 };
+        let shownChefMode: TearChefMode = "rest";
+        // Camera, tear and story content are derived from one progress value: the rip group sits where the tear should be on screen,
+        // and the story content cancels the rip group's motion except for a small drift with the camera.
+        const render = () => {
+          const trackX = -panDistance() * CAMERA_EASE(progress.value);
+          const tearX = -tearTravel() * TEAR_EASE(progress.value);
+          setTrackX(trackX);
+          setRipX(tearX - trackX);
+          setSheetContentX(-tearX + trackX * STORY_DRIFT);
+          const nextChefMode = chefModeAt(progress.value);
+          if (nextChefMode !== shownChefMode) {
+            shownChefMode = nextChefMode;
+            setChefMode(nextChefMode);
+          }
+        };
+        const pin = ScrollTrigger.create({
+          trigger: stageElement,
+          pin: true,
+          anticipatePin: 1,
+          start: "top top",
+          end: () => `+=${leadIn() + panDistance() * PAN_SCROLL_PER_PX}`,
+          invalidateOnRefresh: true,
+        });
+
+        const timeline = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            start: () => pin.start + leadIn(),
+            end: () => pin.end,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        });
+        timeline.fromTo(progress, { value: 0 }, { value: 1, duration: 1, onUpdate: render }, 0);
+
+        apronElement.querySelectorAll<HTMLElement>("[data-tear-garnish]").forEach((piece, index) => {
+          const { spin, motion } = APRON_DECOR[index];
+          timeline.fromTo(
+            piece,
+            { xPercent: 20, yPercent: 50, rotation: spin * 0.3 },
+            { xPercent: -40, yPercent: -50, rotation: spin * 1.5, duration: 1 },
+            0,
+          );
+          const loop = piece.firstElementChild;
+          if (!loop) {
+            throw new Error("HorizontalPan decor needs its inner loop wrapper.");
+          }
+          IDLE_LOOPS[motion](loop, index * IDLE_STAGGER_S);
+        });
+        timeline.fromTo(
+          chefElement,
+          { yPercent: 30, rotation: -6 },
+          { yPercent: 0, rotation: 0, duration: CHEF_RISE_DURATION, ease: "back.out(1.4)" },
+          CHEF_RISE_AT,
+        );
+
+        const trigger = timeline.scrollTrigger;
+        if (!trigger) {
+          throw new Error("HorizontalPan timeline has no ScrollTrigger.");
+        }
+        // Place the layers for the current scroll position before the first update (also after a refresh on resize).
+        render();
+        ScrollTrigger.addEventListener("refresh", render);
+
+        // Anchors and keyboard focus scroll to the position where their panel is fully visible.
+        const scrollToPanelOf = (element: Element, behavior: ScrollBehavior) => {
+          const inMenu = menuElement.contains(element);
+          if (!inMenu && !storyElement.contains(element)) return false;
+          window.scrollTo({ top: inMenu ? trigger.end : trigger.start, behavior });
+          return true;
+        };
+        const onClick = (event: MouseEvent) => {
+          if (!(event.target instanceof Element)) return;
+          const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+          if (!link) return;
+          const target = document.getElementById(link.hash.slice(1));
+          if (!target || !scrollToPanelOf(target, "smooth")) return;
+          event.preventDefault();
+          window.history.pushState(null, "", link.hash);
+        };
+        const onFocusIn = (event: FocusEvent) => {
+          if (event.target instanceof Element) scrollToPanelOf(event.target, "auto");
+        };
+
+        document.addEventListener("click", onClick);
+        trackElement.addEventListener("focusin", onFocusIn);
+        const initialTarget = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+        if (initialTarget) {
+          ScrollTrigger.refresh();
+          scrollToPanelOf(initialTarget, "auto");
+        }
+        return () => {
+          // quickSetter transforms are not tracked by matchMedia, so clear them when the wide layout is left.
+          gsap.set([trackElement, ripElement, sheetContentElement], { clearProps: "transform" });
+          ScrollTrigger.removeEventListener("refresh", render);
+          document.removeEventListener("click", onClick);
+          trackElement.removeEventListener("focusin", onFocusIn);
+          setChefMode("rest");
+        };
+      });
+      return () => media.revert();
+    },
+    { scope: root },
+  );
+
+  return (
+    <div ref={root}>
+      <div ref={stage} className="relative isolate motion-safe:h-svh motion-safe:overflow-clip">
+        <div ref={track} className="relative motion-safe:h-full motion-safe:will-change-transform" style={TRACK_VARS}>
+          <div ref={rip} className="relative motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:z-10 motion-safe:w-(--sheet-w) motion-safe:will-change-transform">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) translate-x-[1.6svh] translate-y-[0.6svh] opacity-50 [background-image:radial-gradient(circle,var(--color-ink)_0_34%,transparent_40%)] [background-size:5px_5px] [mask-image:var(--tear-mask)] [mask-repeat:no-repeat] [mask-size:100%_100%] motion-safe:block"
+            />
+            <div className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:[mask-image:var(--sheet-mask)] motion-safe:[mask-position:0_0,100%_0] motion-safe:[mask-repeat:no-repeat] motion-safe:[mask-size:var(--sheet-mask-size)]">
+              <div ref={sheetContent} className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:will-change-transform">
+                <Image src={wall} alt="" fill sizes="calc(100vw + 75vh)" className="hidden object-cover motion-safe:block" />
+                <div ref={storyPanel} className="motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:right-(--flap-w) motion-safe:grid">
+                  {story}
+                </div>
+              </div>
+            </div>
+            <div ref={flap} aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) motion-safe:block">
+              <Image src={tearEdge} alt="" fill sizes="75vh" className="object-fill" />
+            </div>
+          </div>
+          <div ref={apron} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-(--apron-w) overflow-clip motion-safe:block">
+            <Image src={paperWhite} alt="" fill sizes="calc(100vw + 21vh)" className="object-cover" />
+            {APRON_DECOR.map(({ image, right, top, width }) => (
+              <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2" style={{ right, top, width }}>
+                <div>
+                  <Image src={image} alt="" sizes="160px" className="block h-auto w-full [filter:drop-shadow(1px_3px_1px_#4f24294d)]" />
+                </div>
+              </div>
+            ))}
+            <div
+              data-tear-chef
+              className="absolute right-(--chef-right) bottom-0 aspect-[1032/1194] w-(--chef-w) origin-bottom [filter:drop-shadow(1px_3px_1px_#4f24294d)]"
+            >
+              <TearChef mode={chefMode} />
+            </div>
+          </div>
+          <div className="relative motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-(--apron-w) motion-safe:z-0 motion-safe:w-full">
+            <div ref={menuPanel} className="motion-safe:absolute motion-safe:inset-0 motion-safe:grid">
+              {menu}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
