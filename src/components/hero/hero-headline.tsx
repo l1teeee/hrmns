@@ -3,7 +3,7 @@ const BURST_POINTS =
 
 export function HeroHeadline() {
   return (
-    <div className="absolute left-[16.5%] top-[31.5cqw] w-fit -rotate-[4.5deg] scale-y-112 -skew-x-13 text-[length:18.7cqw] stage:left-[4.4%] stage:top-[22.4%] stage:scale-y-140 stage:text-[length:8.7cqw]">
+    <div className="absolute left-[18%] top-[14.5%] w-fit -rotate-[4.5deg] scale-y-112 -skew-x-13 text-[length:min(17.85cqw,calc(var(--stage-h)*0.0956))] stage:left-[4.4%] stage:top-[22.4%] stage:scale-y-140 stage:text-[length:8.7cqw]">
       <svg
         viewBox="0 0 495 288"
         preserveAspectRatio="none"

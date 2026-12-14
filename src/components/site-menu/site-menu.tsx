@@ -27,9 +27,10 @@ const RECEIPT_PAPER: CSSProperties = {
 };
 
 const DESKTOP = "(min-width: 48rem)";
+const PHONE = "(max-width: 47.999rem)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
-// The closed receipt moves this much further out, so its outline and offset shadow clear the screen edge too.
-const HIDE_GAP = 12;
+// The closed receipt moves this much further out, so its soft shadow clears the screen edge too.
+const HIDE_GAP = 24;
 
 type ReceiptMotion = { open: () => void; close: () => void; tug: (pulled: boolean) => void };
 
@@ -44,7 +45,8 @@ export function SiteMenu() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add({ desktop: DESKTOP, reduced: REDUCED }, (context, contextSafe) => {
+      // GSAP runs this only while at least one condition matches, so the phone query must be listed too.
+      mm.add({ desktop: DESKTOP, phone: PHONE, reduced: REDUCED }, (context, contextSafe) => {
         const { desktop, reduced } = context.conditions as { desktop: boolean; reduced: boolean };
         const shell = shellRef.current;
         if (!shell || !contextSafe) return;
@@ -154,7 +156,7 @@ export function SiteMenu() {
     >
       <div
         ref={shellRef}
-        className="pointer-events-auto relative mt-3 receipt-outline md:mt-0"
+        className="pointer-events-auto relative mt-3 receipt-shadow md:mt-0"
       >
         <div
           ref={panelRef}
@@ -208,7 +210,7 @@ export function SiteMenu() {
             if (!open) motionRef.current?.tug(false);
           }}
           style={RECEIPT_PAPER}
-          className="receipt-tear-left absolute right-full top-[17.5rem] -z-10 flex h-[7.5rem] w-[3.4rem] flex-row-reverse items-center justify-center gap-1.5 text-ink focus-visible:outline-3 focus-visible:-outline-offset-[6px] focus-visible:outline-ink md:receipt-tear-bottom md:right-0 md:top-[calc(100%-0.55rem)] md:h-[5.9rem] md:w-[7.5rem] md:flex-col md:justify-start md:gap-2 md:pt-[1.1rem]"
+          className="receipt-tear-left absolute right-full top-[17.5rem] -z-10 flex h-[7.5rem] w-[4.15rem] flex-row-reverse items-center justify-center gap-1.5 text-ink focus-visible:outline-3 focus-visible:-outline-offset-[6px] focus-visible:outline-ink md:receipt-tear-bottom md:right-0 md:top-[calc(100%-0.55rem)] md:h-[6.65rem] md:w-[7.5rem] md:flex-col md:justify-start md:gap-2 md:pt-[2.7rem]"
         >
           <span
             aria-hidden="true"
@@ -218,7 +220,7 @@ export function SiteMenu() {
             aria-hidden="true"
             className="font-display text-[1.05rem] uppercase leading-none tracking-[0.06em] [writing-mode:vertical-rl] md:text-[1.15rem] md:[writing-mode:horizontal-tb]"
           >
-            Jalame
+            Jálame
           </span>
         </button>
       </div>

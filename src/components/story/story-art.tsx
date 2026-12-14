@@ -21,17 +21,17 @@ type Layer = {
   imageEnter?: string;
 };
 
-// Boxes are percent of the 1080x882 scene; paint order is clouds, sun, volcano, skyline, waves, photo, fish, citrus.
+// Boxes are percent of the art box: the 811x856 portrait scene below lg, the 1080x882 scene from lg; paint order is clouds, sun, volcano, skyline, waves, photo, fish, citrus.
 // enter runs once on the wrapper when the section is uncovered; the sun's entrance sits on the image so it rises behind the clipped horizon.
 const BACK_LAYERS: readonly Layer[] = [
-  { src: cloudLeft, box: "left-[6.5%] top-[3.5%] w-[25%]", sizes: "(min-width: 64rem) 16vw, 25vw", enter: "story-await motion-safe:animate-story-cloud-left-in" },
-  { src: cloudRight, box: "left-[74.8%] top-[4.6%] w-[22%]", sizes: "(min-width: 64rem) 14vw, 22vw", enter: "story-await motion-safe:animate-story-cloud-right-in" },
-  { src: sun, box: "left-[35.2%] top-[-3.82%] w-[37.76%] [clip-path:inset(0_0_50.4%_0)]", sizes: "(min-width: 64rem) 24vw, 38vw", imageEnter: "story-await motion-safe:animate-story-sun-in" },
-  { src: volcano, box: "left-[50.3%] top-[5.63%] w-[39.9%]", sizes: "(min-width: 64rem) 25vw, 40vw", enter: "story-await motion-safe:animate-story-volcano-in" },
-  { src: skyline, box: "left-[2.5%] top-[3.31%] w-[48.4%] [mask-image:linear-gradient(to_right,transparent,#000_9%)]", sizes: "(min-width: 64rem) 31vw, 49vw", enter: "story-await motion-safe:animate-story-skyline-in" },
+  { src: cloudLeft, box: "left-[3.3%] top-[1%] w-[23.9%] lg:left-[6.5%] lg:top-[3.5%] lg:w-[25%]", sizes: "(min-width: 64rem) 16vw, 24vw", enter: "story-await motion-safe:animate-story-cloud-left-in" },
+  { src: cloudRight, box: "left-[79.3%] top-[3.1%] w-[19.6%] lg:left-[74.8%] lg:top-[4.6%] lg:w-[22%]", sizes: "(min-width: 64rem) 14vw, 20vw", enter: "story-await motion-safe:animate-story-cloud-right-in" },
+  { src: sun, box: "left-[39.1%] top-[1%] w-[29.3%] lg:left-[35.2%] lg:top-[-3.82%] lg:w-[37.76%] [clip-path:inset(0_0_50.4%_0)]", sizes: "(min-width: 64rem) 24vw, 30vw", imageEnter: "story-await motion-safe:animate-story-sun-in" },
+  { src: volcano, box: "left-[52.2%] top-[8.3%] w-[46.7%] lg:left-[50.3%] lg:top-[5.63%] lg:w-[39.9%]", sizes: "(min-width: 64rem) 25vw, 47vw", enter: "story-await motion-safe:animate-story-volcano-in" },
+  { src: skyline, box: "left-[1.1%] top-[2.1%] w-[54.3%] lg:left-[2.5%] lg:top-[3.31%] lg:w-[48.4%] [mask-image:linear-gradient(to_right,transparent,#000_9%)]", sizes: "(min-width: 64rem) 31vw, 55vw", enter: "story-await motion-safe:animate-story-skyline-in" },
 ];
-const PHOTO_LAYER: Layer = { src: photo, box: "left-[3.5%] top-[26.95%] w-[37.9%]", sizes: "(min-width: 64rem) 24vw, 38vw", enter: "story-await motion-safe:animate-story-photo-in" };
-const CITRUS_LAYER: Layer = { src: citrus, box: "left-[20.4%] top-[61.56%] w-[35.4%]", sizes: "(min-width: 64rem) 23vw, 36vw", enter: "story-await motion-safe:animate-story-citrus-in" };
+const PHOTO_LAYER: Layer = { src: photo, box: "left-0 top-[24%] w-[46.7%] lg:left-[3.5%] lg:top-[26.95%] lg:w-[37.9%]", sizes: "(min-width: 64rem) 24vw, 47vw", enter: "story-await motion-safe:animate-story-photo-in" };
+const CITRUS_LAYER: Layer = { src: citrus, box: "left-[21.7%] top-[59.4%] w-[39.1%] lg:left-[20.4%] lg:top-[61.56%] lg:w-[35.4%]", sizes: "(min-width: 64rem) 23vw, 40vw", enter: "story-await motion-safe:animate-story-citrus-in" };
 
 function StoryLayer({ layer }: { layer: Layer }) {
   return (
@@ -46,20 +46,20 @@ export function StoryArt() {
     <div
       role="img"
       aria-label={SCENE_LABEL}
-      className="relative -z-10 -mx-[5.3cqw] mt-[13.25cqw] aspect-[1080/882] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_16%)] lg:absolute lg:inset-y-0 lg:left-0 lg:m-0 lg:aspect-auto lg:w-[62.68%] lg:overflow-visible lg:[mask-image:none]"
+      className="absolute inset-x-0 top-[50.3%] bottom-0 -z-10 overflow-hidden lg:inset-y-0 lg:left-0 lg:right-auto lg:w-[62.68%] lg:overflow-visible"
     >
       {BACK_LAYERS.map((layer) => (
         <StoryLayer key={layer.src.src} layer={layer} />
       ))}
-      {/* Only the bottom-left corner: the band is drawn at twice the box width so the curls read large, clipped at the box and faded out on the right. On wide screens it bleeds under the torn frame on the left and bottom. The band rolls (frames), heaves and drifts left only, so its right side never runs out. */}
-      <div className="absolute bottom-0 left-0 w-[55%] overflow-hidden [mask-image:linear-gradient(to_right,#000_78%,transparent)] story-await motion-safe:animate-story-waves-in lg:[--bleed-x:max(var(--paper-inset),calc((100vw-(100svh-2*var(--paper-inset))*1723/882)/2))] lg:bottom-[calc(-1*var(--paper-inset)-4px)] lg:left-[calc(-1*var(--bleed-x)-1%)] lg:w-[calc(52%+var(--bleed-x)+1%)]">
-        <div className="w-[200%] motion-safe:animate-story-wave-drift">
-          <StoryWaves sizes="(min-width: 64rem) 66vw, 110vw" />
+      {/* Below lg the band runs across the full bottom; from lg only the bottom-left corner: the band is drawn at twice the box width so the curls read large, clipped at the box and faded out on the right. On wide screens it bleeds under the torn frame on the left and bottom. The band rolls (frames), heaves and drifts left only, so its right side never runs out. */}
+      <div className="absolute bottom-0 left-0 w-full overflow-hidden lg:[mask-image:linear-gradient(to_right,#000_78%,transparent)] story-await motion-safe:animate-story-waves-in lg:[--bleed-x:max(var(--paper-inset),calc((100vw-(100svh-2*var(--paper-inset))*1723/882)/2))] lg:bottom-[calc(-1*var(--paper-inset)-4px)] lg:left-[calc(-1*var(--bleed-x)-1%)] lg:w-[calc(52%+var(--bleed-x)+1%)]">
+        <div className="w-[120%] lg:w-[200%] motion-safe:animate-story-wave-drift">
+          <StoryWaves sizes="(min-width: 64rem) 66vw, 120vw" />
         </div>
       </div>
       <StoryLayer layer={PHOTO_LAYER} />
-      <div className="absolute left-[44.9%] top-[22.4%] w-[45.7%] story-await motion-safe:animate-story-fish-in">
-        <StoryFish sizes="(min-width: 64rem) 29vw, 46vw" />
+      <div className="absolute left-[44.6%] top-[21.9%] w-[54.3%] lg:left-[44.9%] lg:top-[22.4%] lg:w-[45.7%] story-await motion-safe:animate-story-fish-in">
+        <StoryFish sizes="(min-width: 64rem) 29vw, 55vw" />
       </div>
       <StoryLayer layer={CITRUS_LAYER} />
     </div>

@@ -1,3 +1,10 @@
+.menu-poster-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
 .menu-poster {
   position: relative;
   isolation: isolate;
@@ -5,13 +12,57 @@
   justify-items: center;
   height: 100svh;
   overflow: hidden;
-  color: #f2221c;
+  color: #cf1714;
 }
 
-/* The poster and its torn left edge are one sheet of paper. */
+/* The poster and its torn left edge share the exact same vintage speckled kraft paper layers. */
 .menu-poster, .menu-poster-tear-paper {
-  background: #fcf3e6 url("../../assets/menu/poster-paper.webp") repeat;
-  background-size: clamp(420px, 54vw, 900px) auto;
+  background-color: #f4ebe0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.34  0 0 0 0 0.21  0 0 0 0 0.14  0 0 0 14 -9.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.48'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='c' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.87  0 0 0 0 0.78  0 0 0 0.32 -0.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+    url("../../assets/menu/poster-paper.webp");
+  background-repeat: repeat;
+  background-size: 260px 260px, 360px 360px, clamp(420px, 54vw, 900px) auto;
+  background-blend-mode: multiply, multiply, normal;
+}
+
+/* Warm aged edge vignette and subtle paper sheen across the sheet. */
+.menu-poster-wear {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, transparent 56%, rgb(176 142 104 / 0.22) 100%);
+  mix-blend-mode: multiply;
+}
+
+.menu-poster-halftone {
+  position: absolute;
+  pointer-events: none;
+  fill: #cf1c18;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+.menu-poster-halftone-corner {
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: clamp(140px, 14.6vw, 270px);
+  height: auto;
+}
+
+.menu-poster-halftone-corner-br {
+  top: auto;
+  right: 0;
+  bottom: 2.2%;
+  left: auto;
+  rotate: 180deg;
+}
+
+.menu-poster-halftone-shoulder {
+  display: none;
 }
 
 .menu-poster::before, .menu-poster-tear-paper::before {
@@ -24,7 +75,7 @@
 
 /* The strip lies over the cooks' photo so the photo's straight bottom cut tucks under the torn edge, as on the printed poster. */
 .menu-poster::before {
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -69,30 +120,127 @@
 
 .menu-poster-board {
   position: relative;
-  width: min(100%, 179.48svh);
+  z-index: 1;
+  width: min(100%, 192svh);
   height: 100%;
   container-type: inline-size;
+}
+
+/* Woodblock / screenprint letterpress crimson ink texture. */
+.menu-ink {
+  color: #cf1714;
+  filter: url(#menu-letterpress);
+  mix-blend-mode: multiply;
+}
+
+.menu-print-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
 }
 
 .menu-poster-heading, .menu-poster-chef, .menu-poster-index {
   position: absolute;
 }
 
+/* Desktop poster: tilted top-centre title lockup flanked by burst rays, cooks centred below, 01–02 on the left and 03–04 + arrow on the right. */
 .menu-poster-heading {
-  top: 21.387%;
-  left: 2.2%;
-  width: 28.5%;
+  top: 3.4%;
+  inset-inline: 0;
+  z-index: 2;
+  width: min(35.8%, 63svh);
+  margin-inline: auto;
+}
+
+.menu-poster-heading-tilt {
+  position: relative;
+  transform: rotate(-3.5deg);
+  transform-origin: 50% 50%;
+}
+
+.menu-poster-title {
+  margin: 0;
+}
+
+.menu-poster-nuestro-row {
+  position: relative;
+  display: block;
+  width: 81%;
+  margin-inline: auto;
+}
+
+.menu-poster-top-rays {
+  display: none;
+}
+
+.menu-poster-header-left-rays {
+  position: absolute;
+  top: 13%;
+  left: -12.5%;
+  width: 12.8%;
+  transform: scaleY(-1) rotate(-8deg);
+}
+
+.menu-poster-header-right-rays {
+  position: absolute;
+  top: 26%;
+  right: -13%;
+  width: 13.2%;
+  transform: rotate(10deg);
+}
+
+.menu-poster-menu-word {
+  width: 100%;
+  margin-top: -3.6%;
+}
+
+.menu-poster-underline {
+  width: 94%;
+  margin: 1.1% auto 0;
 }
 
 .menu-poster-caption {
-  width: 56.751%;
-  margin: 4.008% 0 0 3.797%;
+  position: relative;
+  margin: 1.5% 0 0 3.2%;
+  font-family: var(--font-oswald), "Arial Narrow", sans-serif;
+  font-size: min(1.52cqw, 2.7svh);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-0.5deg) skewX(-10deg);
+  transform-origin: 0 0;
+}
+
+.menu-poster-caption-white {
+  position: absolute;
+  inset: 0;
+  color: #f4ebe0;
+  mask: url(#menu-caption-chefs);
+  pointer-events: none;
+}
+
+.menu-caption-geometry {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.menu-caption-mask-frame:not(:first-child) {
+  opacity: 0;
 }
 
 .menu-poster-chef {
   bottom: 0;
-  left: 20.5%;
-  width: 52%;
+  inset-inline: 0;
+  z-index: 1;
+  width: min(50.5%, 85svh);
+  margin-inline: auto;
   pointer-events: none;
 }
 
@@ -102,8 +250,28 @@
   height: auto;
 }
 
+.menu-poster-chef-rays {
+  position: absolute;
+  z-index: 0;
+}
+
+.menu-poster-chef-rays-left {
+  top: 28%;
+  left: 10%;
+  width: 9.2%;
+  transform: scaleY(-1) rotate(-8deg);
+}
+
+.menu-poster-chef-rays-right {
+  top: 18.8%;
+  right: 13.8%;
+  width: 9%;
+  transform: rotate(4deg);
+}
+
 .menu-poster-chef-print {
   position: relative;
+  z-index: 1;
 }
 
 .menu-poster-chef-print img:not(:first-child) {
@@ -113,23 +281,88 @@
 }
 
 .menu-poster-index {
-  top: 23.844%;
-  left: 75.201%;
-  width: 23.591%;
+  top: 41.5%;
+  right: 5.5%;
+  left: 5.4%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 24.4% 24.8%;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
 .menu-poster-rows {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  row-gap: min(4.3cqw, 7.6svh);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.menu-poster-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 1.8% 0.55cqw 0.4%;
+}
+
+.menu-poster-row-name {
+  display: inline-block;
+  font-family: var(--font-oswald), "Arial Narrow", sans-serif;
+  font-size: min(3.42cqw, 6svh);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.015em currentColor;
+  transform: skewX(-11deg) scaleX(1.07);
+  transform-origin: 0 100%;
+}
+
+.menu-poster-row-num {
+  display: inline-block;
+  font-family: var(--font-oswald), "Arial Narrow", sans-serif;
+  font-size: min(1.9cqw, 3.35svh);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.012em;
+  -webkit-text-stroke: 0.015em currentColor;
+  transform: skewX(-11deg) scaleX(1.06);
+  transform-origin: 100% 100%;
+}
+
+.menu-poster-row-rule {
+  display: block;
+  width: 100%;
+  height: max(2.6px, 0.25cqw);
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.menu-poster-footer {
+  grid-column: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  margin-top: min(2.1cqw, 3.7svh);
+  padding-right: 3%;
+}
+
+.menu-poster-bottom-rays {
+  display: none;
+}
+
 .menu-poster-cta {
   display: grid;
-  align-content: start;
-  width: 48.464%;
+  align-content: center;
+  width: 52%;
   min-height: 44px;
   margin-left: auto;
+  pointer-events: auto;
 }
 
 .menu-poster-cta:focus-visible {
@@ -139,32 +372,128 @@
 
 @media (max-aspect-ratio: 1/1) {
   .menu-poster-board {
-    width: min(100%, 63svh);
+    width: min(100%, 50svh);
+  }
+
+  .menu-poster-halftone-corner {
+    width: min(27.5vw, 13.8svh);
+  }
+
+  .menu-poster-halftone-corner-br {
+    display: none;
+  }
+
+  .menu-poster-halftone-shoulder {
+    display: block;
+    top: 61.5%;
+    right: 0;
+    left: auto;
+    z-index: 0;
+    width: 28%;
+    height: auto;
   }
 
   .menu-poster-heading {
-    top: 15%;
-    left: 2.5%;
-    width: 64%;
+    top: 5.3%;
+    right: auto;
+    left: 7.4%;
+    width: 81.8%;
+    margin-inline: 0;
+  }
+
+  .menu-poster-heading-tilt {
+    transform: none;
+  }
+
+  .menu-poster-header-left-rays,
+  .menu-poster-header-right-rays,
+  .menu-poster-chef-rays {
+    display: none;
+  }
+
+  .menu-poster-nuestro-row {
+    width: 82.8%;
+    margin: 0 0 0 2.6%;
+  }
+
+  .menu-poster-top-rays {
+    display: block;
+    position: absolute;
+    top: -40%;
+    left: 102.6%;
+    width: 16.8%;
+  }
+
+  .menu-poster-menu-word {
+    margin-top: -3.6%;
+  }
+
+  .menu-poster-underline {
+    width: 93.5%;
+    margin: 1.2% 0 0 1%;
   }
 
   .menu-poster-caption {
-    width: 59%;
-    margin-top: 3%;
-    margin-left: 1.8%;
+    margin: 1.5% 0 0 2.8%;
+    font-size: 3.84cqw;
+    letter-spacing: 0.026em;
+    transform: rotate(-1.1deg) skewX(-10deg);
   }
 
-  /* Widest the cooks can be while their caps stay below the index list, which ends near 37% of the height plus 0.64 board widths. */
   .menu-poster-chef {
-    left: 3%;
-    width: min(94%, calc(84svh - 86cqw));
+    right: auto;
+    left: 0.5%;
+    width: 99%;
+    margin-inline: 0;
   }
 
   .menu-poster-index {
-    top: 37%;
-    right: 3%;
-    left: auto;
-    width: 43%;
+    top: 31.2%;
+    right: max(14.4%, 3.35rem);
+    left: 8.8%;
+    display: block;
+    pointer-events: auto;
+  }
+
+  .menu-poster-rows {
+    display: block;
+  }
+
+  .menu-poster-rows li + li {
+    margin-top: 2.55cqw;
+  }
+
+  .menu-poster-row {
+    padding: 0 1.8% 1.1cqw 0.4%;
+  }
+
+  .menu-poster-row-name {
+    font-size: 9.7cqw;
+  }
+
+  .menu-poster-row-num {
+    font-size: 5.55cqw;
+  }
+
+  .menu-poster-row-rule {
+    height: max(2.6px, 0.72cqw);
+  }
+
+  .menu-poster-footer {
+    justify-content: space-between;
+    margin-top: 2.2cqw;
+    padding-right: 1.6%;
+  }
+
+  .menu-poster-bottom-rays {
+    display: block;
+    width: 11.4%;
+    margin-top: 0.4cqw;
+  }
+
+  .menu-poster-cta {
+    width: 42%;
+    min-height: 36px;
   }
 
   .menu-poster::before, .menu-poster-tear-paper::before {
@@ -178,27 +507,36 @@
   .menu-poster-board { --play: paused; }
   .menu-poster-board [data-inview] { --play: running; }
 
-  .menu-poster-title, .menu-poster-caption, .menu-poster-rows li {
-    animation: menu-print-in 560ms cubic-bezier(.2,.72,.25,1) both var(--play);
+  .menu-poster-title,
+  .menu-poster-header-left-rays,
+  .menu-poster-header-right-rays,
+  .menu-poster-caption,
+  .menu-poster-rows li,
+  .menu-poster-footer {
+    animation: menu-print-in 520ms cubic-bezier(.2,.72,.25,1) backwards var(--play);
   }
 
   .menu-poster-caption { animation-delay: 150ms; }
   .menu-poster-rows li:nth-child(2) { animation-delay: 90ms; }
   .menu-poster-rows li:nth-child(3) { animation-delay: 180ms; }
   .menu-poster-rows li:nth-child(4) { animation-delay: 270ms; }
+  .menu-poster-footer { animation-delay: 340ms; }
 
   .menu-poster-chef-print {
     transform-origin: 50% 100%;
-    animation: menu-chef-in 800ms cubic-bezier(.18,.9,.3,1) both var(--play);
+    animation: menu-chef-in 800ms cubic-bezier(.18,.9,.3,1) backwards var(--play);
   }
 
   /* The three prints differ only along the red outline and show one at a time, so the edge boils like the hero's frame. */
-  .menu-poster-chef-print img {
+  .menu-poster-chef-print img,
+  .menu-caption-mask-frame {
     animation: menu-chef-boil 1.2s steps(1, end) infinite;
   }
 
   .menu-poster-chef-print img:nth-child(2) { animation-delay: -0.8s; }
   .menu-poster-chef-print img:nth-child(3) { animation-delay: -0.4s; }
+  .menu-caption-mask-frame:nth-child(2) { animation-delay: -0.8s; }
+  .menu-caption-mask-frame:nth-child(3) { animation-delay: -0.4s; }
 
   .menu-poster-cta svg {
     animation: menu-arrow-nudge 3.5s 800ms ease-in-out infinite var(--play);
@@ -227,9 +565,16 @@
   }
 }
 
+@media (forced-colors: active) {
+  .menu-ink {
+    filter: none;
+    mix-blend-mode: normal;
+  }
+}
+
 @keyframes menu-print-in {
-  from { clip-path: inset(0 100% 0 0); transform: translateX(-1.5%); }
-  to { clip-path: inset(0); transform: none; }
+  from { opacity: 0; translate: -1.5% 8%; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @keyframes menu-chef-in {

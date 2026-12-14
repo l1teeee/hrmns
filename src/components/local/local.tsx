@@ -1,5 +1,8 @@
 "use client";
 
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import afterTable from "@/assets/local/after-table.webp";
@@ -29,6 +32,8 @@ import tiraditoCloseup from "@/assets/local/tiradito-closeup.webp";
 import tostadas from "@/assets/local/tostadas.webp";
 import { LocationInfo } from "./location-info";
 import "./local.css";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type Card = {
   landscape: [number, number];
@@ -73,24 +78,43 @@ const COLLAGE_DURATION_MS = (CARDS.length - 1) * CUT_STEP_MS + 900;
 const SPOTLIGHT_DURATION_MS = 6400;
 
 export function Local() {
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [phase, setPhase] = useState<Phase>("collage");
   const [looped, setLooped] = useState(false);
   const [holdingLocation, setHoldingLocation] = useState(false);
 
+  useGSAP(() => {
+    const media = gsap.matchMedia(sectionRef);
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(".local-stage", { yPercent: -64 }, {
+        yPercent: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "top top",
+          scrub: true,
+        },
+      });
+    });
+    return () => media.revert();
+  }, { scope: sectionRef });
+
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) {
       throw new Error("Local needs its stage element to be mounted.");
     }
+    const visibleShare = 0.72;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (entry.intersectionRatio < visibleShare) return;
         setInView(true);
         observer.disconnect();
       },
-      { rootMargin: "0px 0px -42% 0px" },
+      { threshold: visibleShare },
     );
     observer.observe(stage);
     return () => observer.disconnect();
@@ -115,7 +139,7 @@ export function Local() {
   }, [inView, phase, holdingLocation]);
 
   return (
-    <section id="local" aria-labelledby="local-title" className="local-section">
+    <section ref={sectionRef} id="local" aria-labelledby="local-title" className="local-section">
       <div
         ref={stageRef}
         data-inview={inView ? "" : undefined}

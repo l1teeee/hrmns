@@ -8,9 +8,9 @@ export function Story() {
   return (
     <section id="la-casa" aria-labelledby="story-title" className="relative isolate flex flex-col justify-center overflow-hidden bg-paper p-(--paper-inset) text-ink [--paper-inset:clamp(28px,7vmin,80px)]">
       <StoryPaper />
-      {/* The width is capped by the screen height so the whole composition fits one screen; each ratio is the composition's width / height (portrait flow below lg, the 1723x882 stage from lg). */}
-      <div className="mx-auto w-[min(100%,calc((100svh_-_2*var(--paper-inset))*0.46))] lg:w-[min(100%,calc((100svh_-_2*var(--paper-inset))*1723/882))]">
-        <div className="@container relative w-full px-[4.79%] pt-[16.77%] lg:aspect-[1723/882] lg:p-0">
+      {/* The width is capped by the screen height so the whole composition fits one screen; each ratio is the composition's width / height (the 811x1722 portrait stage below lg, the 1723x882 stage from lg). */}
+      <div className="mx-auto w-[min(100%,calc((100svh_-_2*var(--paper-inset))*811/1722))] lg:w-[min(100%,calc((100svh_-_2*var(--paper-inset))*1723/882))]">
+        <div className="@container relative h-[calc(100svh-2*var(--paper-inset))] w-full lg:h-auto lg:aspect-[1723/882]">
           {/* WaveWipe marks this block with data-inview when the water starts draining, so the entrances play while the section is uncovered. */}
           <div data-wipe-reveal>
             <StoryHeadline />

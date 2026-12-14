@@ -13,7 +13,7 @@ const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton
 
 const kalam = Kalam({ subsets: ["latin"], weight: "700", variable: "--font-kalam" });
 
-const oswald = Oswald({ subsets: ["latin"], weight: "600", variable: "--font-oswald" });
+const oswald = Oswald({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-oswald" });
 
 const bangers = Bangers({ subsets: ["latin"], weight: "400", variable: "--font-bangers" });
 

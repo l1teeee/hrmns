@@ -700,23 +700,18 @@ html:not([data-ready]) #inicio * {
   animation-play-state: paused;
 }
 
-/* Receipt tear: teeth cut into one edge, 1.1rem apart and 0.55rem deep. */
+/* Receipt tear: teeth cut into one edge, 1.1rem apart and 0.55rem deep; the mask repeats only along that edge, so a fractional box size never shows a sliver of the next tile. */
 @utility receipt-tear-bottom {
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1.1rem 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1.1rem 100% repeat-x;
 }
 @utility receipt-tear-left {
-  mask: conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 50% / 100% 1.1rem;
+  mask: conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) 50% / 100% 1.1rem repeat-y;
 }
 @utility receipt-barcode {
   background: repeating-linear-gradient(90deg, var(--color-ink) 0 2px, transparent 2px 4px, var(--color-ink) 4px 7px, transparent 7px 9px, var(--color-ink) 9px 10px, transparent 10px 13px);
 }
 
-/* Ink outline plus a hard offset shadow, so the pink receipt reads on every section: pink hero, pink story frame, cream menu, black local, grey faces. */
-@utility receipt-outline {
-  filter:
-    drop-shadow(2px 0 0 var(--color-ink))
-    drop-shadow(-2px 0 0 var(--color-ink))
-    drop-shadow(0 2px 0 var(--color-ink))
-    drop-shadow(0 -2px 0 var(--color-ink))
-    drop-shadow(0.3rem 0.35rem 0 var(--color-ink));
+/* A soft lift: the marigold receipt already stands out on every section, so no hard black edges. */
+@utility receipt-shadow {
+  filter: drop-shadow(0 0.45rem 0.7rem rgb(0 0 0 / 0.28));
 }

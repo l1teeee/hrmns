@@ -1,15 +1,38 @@
+.menu-paper-passage {
+  position: relative;
+  height: 100dvh;
+  margin-top: -10svh;
+  background: #e62b1a;
+  pointer-events: none;
+}
+
+/* Both torn edges extend beyond the solid sheet and overlap the neighbouring scenes. */
+.menu-paper-passage::before {
+  content: "";
+  position: absolute;
+  inset: -3% 0;
+  background: url("../../assets/menu/menu-local-paper.webp") center / max(100%, 188dvh) 100% no-repeat;
+}
+
+.menu-paper-in-view [aria-controls="site-menu-panel"][aria-expanded="false"]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .local-section {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  min-height: calc(100dvh + 200svh);
+  overflow: clip;
   background: #000;
 }
 
 .local-stage {
-  position: relative;
+  position: sticky;
+  top: 0;
   display: grid;
   place-items: center;
-  height: 100svh;
+  height: 100dvh;
   --card-size: max(22.5vw, 34.5svh);
   --feature-h: min(50svh, 92vw);
   /* Largest the spotlight frame may grow: clear of the top/bottom and 1.5rem from the sides (frame is 3:4). */

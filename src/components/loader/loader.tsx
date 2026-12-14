@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Image, { type ImageProps } from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createChannel, prefersReducedMotion } from "@/lib/frame-player";
 import { LoaderBackdrop } from "./loader-backdrop";
 import { LOADER_BACKDROPS, LOADER_DECOR, LOADER_FRAMES } from "./loader-sequence";
@@ -25,10 +25,28 @@ function framePriority(index: number): Pick<ImageProps, "preload" | "loading" | 
 
 type Phase = "loading" | "leaving" | "gone";
 
-// Covers the page from the first paint with six flipbook scenes played in a row, then marks the document ready so the
+function isPageReload() {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return navigation?.type === "reload";
+}
+
+export function Loader() {
+  // Navigation type is fixed for this document. The server renders no loader.
+  const reload = useSyncExternalStore(() => () => {}, isPageReload, () => false);
+
+  useEffect(() => {
+    if (!isPageReload()) {
+      document.documentElement.dataset.ready = "true";
+    }
+  }, []);
+
+  return reload ? <ReloadLoader /> : null;
+}
+
+// Covers the page after a reload with six flipbook scenes played in a row, then marks the document ready so the
 // hero entrance starts on its first frame while this screen fades out. It leaves once the sequence has ended and the
 // page and fonts are loaded (or MAX_WAIT_MS after the navigation start).
-export function Loader() {
+function ReloadLoader() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [frame, setFrame] = useState(0);
 

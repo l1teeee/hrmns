@@ -2,9 +2,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
+  overflow: clip;
   pointer-events: none;
 }
 
@@ -14,12 +12,10 @@
   height: 0;
 }
 
-/* The mockup is a 16:9 composition (9:16 on portrait screens); everything inside scales with the canvas width. */
 .events-canvas {
-  position: relative;
+  position: absolute;
+  inset: 0;
   container-type: inline-size;
-  aspect-ratio: 16 / 9;
-  width: min(100vw, 177.78svh);
   visibility: hidden;
 }
 
@@ -27,24 +23,24 @@
   visibility: visible;
 }
 
+.events-stage[data-active] {
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+}
+
+.events-stage:focus-visible {
+  outline: 3px solid #1f1f1f;
+  outline-offset: -6px;
+}
+
 .events-piece {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: var(--w);
-  translate: -50% -50%;
-  rotate: var(--r);
-  filter: drop-shadow(0 .25cqw .4cqw rgb(0 0 0 / .28));
-  transition: scale 220ms ease;
-}
-
-.events-stage[data-active] .events-piece[data-kind="photo"] {
-  pointer-events: auto;
-}
-
-.events-piece[data-kind="photo"]:hover {
-  z-index: 20;
-  scale: 1.04;
+  width: calc(var(--w) * min(1cqw, 1.95svh));
+  transform: translate(-50%, -50%) rotate(var(--r));
+  filter: drop-shadow(0 4px 7px rgb(0 0 0 / .24));
 }
 
 .events-paper {
@@ -166,37 +162,42 @@
 .events-tape[data-tone="yellow"] { background: rgb(245 203 47 / .9); }
 .events-tape[data-tone="beige"] { background: rgb(228 216 182 / .88); }
 
-.events-title {
+.events-lockup {
   position: absolute;
   left: 51.5%;
-  top: 46.3%;
-  margin: 0;
-  /* The CSS build drops a separate translate when transform is set in the same rule, so the centring lives in transform. */
-  transform: translate(-50%, -50%) skewX(-12deg) scaleX(.65);
-  font-family: var(--font-anton), Arial, sans-serif;
-  font-size: 17cqw;
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-  text-transform: uppercase;
+  top: 52.2%;
+  width: min(39%, 74svh);
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
   color: #e80018;
-  /* Speckles of paper show through the red, like a worn print. */
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  20 0 0 0 -5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
-  mask-size: 1.05em 1.05em;
+}
+
+.events-title {
+  width: 100%;
+  margin: 0;
+}
+
+.events-title-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+  /* A light paper impression leaves the large red letterforms intact. */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='ink'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.43' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -1.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ink)'/%3E%3C/svg%3E");
+  mask-size: min(10cqw, 180px);
 }
 
 .events-subtitle {
-  position: absolute;
-  left: 50.8%;
-  top: 62.4%;
   display: flex;
   align-items: center;
-  gap: .7cqw;
+  justify-content: center;
+  gap: 2.7%;
   margin: 0;
-  translate: -50% -50%;
+  width: 100%;
   white-space: nowrap;
   font-family: var(--font-oswald), Arial, sans-serif;
-  font-size: 1.7cqw;
+  font-size: min(1.63cqw, 3.1svh);
   font-weight: 600;
   line-height: 1;
   letter-spacing: .32em;
@@ -204,15 +205,14 @@
   color: #1f1f1f;
 }
 
-/* letter-spacing also trails the last letter; pull it back so the text stays centred between the bolts. */
 .events-subtitle span {
   margin-right: -.32em;
 }
 
 .events-bolt {
-  width: 6.1cqw;
+  width: 14%;
   height: auto;
-  translate: 0 .6cqw;
+  translate: 0 .28em;
   fill: #e80018;
 }
 
@@ -220,37 +220,21 @@
   scale: -1 1;
 }
 
-.events-serial {
-  position: absolute;
-  left: 6.9%;
-  top: 93.9%;
-  translate: -50% -50%;
-  rotate: -1deg;
-  font-family: var(--font-oswald), Arial, sans-serif;
-  font-size: 2.2cqw;
-  font-weight: 500;
-  letter-spacing: .06em;
-  color: #232323;
-}
-
 .events-cta {
-  position: absolute;
-  left: 50.4%;
-  top: 69.6%;
-  padding: 0 0 .35cqw;
+  margin-top: 5%;
+  padding: 0 0 .14em;
   border: 0;
-  border-bottom: .36cqw solid currentColor;
+  border-bottom: .12em solid currentColor;
   background: none;
-  /* The CSS build drops a separate translate when transform is set in the same rule, so the centring lives in transform. */
-  transform: translate(-50%, -50%) skewX(-12deg);
+  transform: skewX(-12deg);
   font-family: var(--font-oswald), Arial, sans-serif;
-  font-size: 1.62cqw;
+  font-size: min(1.65cqw, 3.2svh);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: .16em;
+  letter-spacing: .15em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #e80018;
+  color: inherit;
   cursor: pointer;
 }
 
@@ -370,69 +354,23 @@ html:has(.events-gallery[open]) {
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .events-canvas {
-    aspect-ratio: 9 / 16;
-    width: min(100vw, 56.25svh);
-  }
-
   .events-piece {
     left: var(--px);
     top: var(--py);
-    width: var(--pw);
-    rotate: var(--pr);
+    width: calc(var(--pw) * min(1cqw, .84svh));
   }
 
-  .events-title {
+  .events-lockup {
     left: 50%;
-    top: 37%;
-    font-size: 38cqw;
+    top: 51%;
+    width: min(77%, 61svh, calc(100% - 6rem));
   }
 
   .events-subtitle {
-    left: 50%;
-    top: 48.3%;
-    gap: 1.6cqw;
-    font-size: 3.8cqw;
+    font-size: min(3.35cqw, 2.5svh);
   }
 
   .events-cta {
-    left: 50%;
-    top: 53%;
-    padding-bottom: .78cqw;
-    border-bottom-width: .8cqw;
-    font-size: 3.6cqw;
+    font-size: min(3.7cqw, 2.6svh);
   }
-
-  .events-bolt {
-    width: 13.6cqw;
-    translate: 0 1.35cqw;
-  }
-
-  .events-serial {
-    left: 10%;
-    top: 97.6%;
-    font-size: 4cqw;
-  }
-}
-
-/* After the faces cut out, the title cuts in, then the pieces one by one out of order, then the serial. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .events-stage[data-active] .events-title,
-  .events-stage[data-active] .events-subtitle,
-  .events-stage[data-active] .events-cta {
-    animation: events-cut 1ms steps(1, end) 700ms backwards;
-  }
-
-  .events-stage[data-active] .events-piece {
-    animation: events-cut 1ms steps(1, end) var(--appear) backwards;
-  }
-
-  .events-stage[data-active] .events-serial {
-    animation: events-cut 1ms steps(1, end) 2030ms backwards;
-  }
-}
-
-@keyframes events-cut {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }

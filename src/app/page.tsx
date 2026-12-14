@@ -1,4 +1,5 @@
 import { Faces } from "@/components/faces/faces";
+import { Footer } from "@/components/footer/footer";
 import { Hero } from "@/components/hero/hero";
 import { Local } from "@/components/local/local";
 import { Menu } from "@/components/menu/menu";
@@ -24,6 +25,7 @@ export default function Home() {
         <Local />
         <Faces />
       </main>
+      <Footer />
     </>
   );
 }

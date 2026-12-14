@@ -12,7 +12,7 @@ import { WipeSea } from "./wipe-sea";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// The scene layer is scaled 1.1, so drift plus the CSS sway (1.5% each way) never shows its edges.
+// The scene inside the world layer is scaled 1.1, so drift plus the CSS sway (1.5% each way) never shows its edges.
 const SCENE_DRIFT_PERCENT = 1.5;
 // Seconds the wave takes to catch up with the scroll position; softens fast scrolling.
 const SCRUB_SMOOTHING_SECONDS = 1;
@@ -28,16 +28,16 @@ const TOTAL_SCREENS = 1 + MARKER_SCREENS + DRAIN_SCREENS;
 export function WaveWipe() {
   const markerRef = useRef<HTMLDivElement>(null);
   const waveRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
 
   useGSAP(() => {
     const marker = markerRef.current;
     const wave = waveRef.current;
-    const sceneLayer = sceneRef.current;
+    const world = worldRef.current;
     const sheet = document.querySelector<HTMLElement>("[data-wipe-sheet]");
     const storyReveal = document.querySelector<HTMLElement>("[data-wipe-reveal]");
-    if (!marker || !wave || !sceneLayer || !sheet || !storyReveal) {
+    if (!marker || !wave || !world || !sheet || !storyReveal) {
       throw new Error("WaveWipe needs its elements and the sheet and story it covers to be mounted.");
     }
     const mm = gsap.matchMedia();
@@ -73,7 +73,7 @@ export function WaveWipe() {
           { y: () => window.innerHeight, duration: DRAIN_SCREENS, ease: "sine.inOut", immediateRender: false },
           1 + MARKER_SCREENS,
         )
-        .fromTo(sceneLayer, { xPercent: SCENE_DRIFT_PERCENT }, { xPercent: -SCENE_DRIFT_PERCENT, duration: TOTAL_SCREENS }, 0);
+        .fromTo(world, { xPercent: SCENE_DRIFT_PERCENT }, { xPercent: -SCENE_DRIFT_PERCENT, duration: TOTAL_SCREENS }, 0);
 
       return () => {
         gsap.set([wave, sheet], { clearProps: "visibility" });
@@ -92,12 +92,15 @@ export function WaveWipe() {
         aria-hidden="true"
         className="pointer-events-none invisible fixed inset-x-0 top-0 z-50 h-[calc(100lvh/(1-var(--foam-share)))] overflow-hidden landscape:[--foam-share:0.1977] portrait:[--foam-share:0.1441]"
       >
-        <div ref={sceneRef} className="absolute inset-0 scale-[1.1] motion-safe:animate-wipe-sway">
-          <Image src={scene} alt="" fill sizes="106vw" className="object-cover object-top portrait:hidden" />
-          <Image src={scenePortrait} alt="" fill sizes="106vw" className="object-cover object-top landscape:hidden" />
-          <WipeFoam active={active} />
+        {/* Scene, foam and sea life move as one piece, so the props stay planted on the sand. */}
+        <div ref={worldRef} className="absolute inset-0 motion-safe:animate-wipe-sway">
+          <div className="absolute inset-0 scale-[1.1]">
+            <Image src={scene} alt="" fill sizes="106vw" className="object-cover object-top portrait:hidden" />
+            <Image src={scenePortrait} alt="" fill sizes="106vw" className="object-cover object-top landscape:hidden" />
+            <WipeFoam active={active} />
+          </div>
+          <WipeSea active={active} />
         </div>
-        <WipeSea active={active} />
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 import type { Ref, SyntheticEvent, MouseEvent } from "react";
 import Image from "next/image";
-import { GALLERY_MEDIA } from "./events-media";
+import { EVENT_PHOTOS } from "./events-media";
 
 function pauseVideos(event: SyntheticEvent<HTMLDialogElement>) {
   for (const video of Array.from(event.currentTarget.querySelectorAll("video"))) {
@@ -25,7 +25,7 @@ export function EventsGallery({ ref }: { ref: Ref<HTMLDialogElement> }) {
         </form>
       </div>
       <ul className="events-gallery-grid">
-        {GALLERY_MEDIA.map((media, index) => (
+        {EVENT_PHOTOS.map((media, index) => (
           <li key={index} className="events-gallery-item">
             <div className="events-gallery-photo">
               {media.kind === "image" ? (

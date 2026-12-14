@@ -205,13 +205,20 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           return true;
         };
         const onClick = (event: MouseEvent) => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           if (!(event.target instanceof Element)) return;
           const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
           if (!link) return;
           const target = document.getElementById(link.hash.slice(1));
-          if (!target || !scrollToPanelOf(target, "smooth")) return;
+          if (!target) return;
+          if (!scrollToPanelOf(target, "smooth")) {
+            if (!link.closest("#site-menu-panel")) return;
+            target.scrollIntoView({ behavior: "smooth" });
+          }
           event.preventDefault();
-          window.history.pushState(null, "", link.hash);
+          if (window.location.hash !== link.hash) {
+            window.history.pushState(null, "", link.hash);
+          }
         };
         const onFocusIn = (event: FocusEvent) => {
           if (event.target instanceof Element) scrollToPanelOf(event.target, "auto");
@@ -233,14 +240,23 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           setChefMode("rest");
         };
       });
-      return () => media.revert();
+      ScrollTrigger.create({
+        trigger: ".menu-paper-passage",
+        start: "top 4%",
+        end: "bottom 96%",
+        toggleClass: { targets: document.documentElement, className: "menu-paper-in-view" },
+      });
+      return () => {
+        media.revert();
+        document.documentElement.classList.remove("menu-paper-in-view");
+      };
     },
     { scope: root },
   );
 
   return (
-    <div ref={root}>
-      <div ref={stage} className="relative isolate motion-safe:h-svh motion-safe:overflow-clip">
+    <div ref={root} className="relative z-1">
+      <div ref={stage} className="relative isolate motion-safe:h-svh motion-safe:overflow-x-clip">
         <div ref={track} className="relative motion-safe:h-full motion-safe:will-change-transform" style={TRACK_VARS}>
           <div ref={rip} className="relative motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:z-10 motion-safe:w-(--sheet-w) motion-safe:will-change-transform">
             <div
@@ -282,6 +298,7 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           </div>
         </div>
       </div>
+      <div aria-hidden="true" className="menu-paper-passage" />
     </div>
   );
 }

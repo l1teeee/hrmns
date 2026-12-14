@@ -1,20 +1,22 @@
-import index from "@/assets/menu/poster-index.webp";
-import { MenuPrint } from "./menu-print";
-
 const ROWS = [
-  { name: "Ceviches", y: 0, height: 83 },
-  { name: "Tostadas", y: 83, height: 92 },
-  { name: "Especiales", y: 175, height: 92 },
-  { name: "Tragos", y: 267, height: 90 },
+  { name: "Ceviches", number: "01" },
+  { name: "Tostadas", number: "02" },
+  { name: "Especiales", number: "03" },
+  { name: "Tragos", number: "04" },
 ] as const;
 
 export function MenuList() {
   return (
     <ol className="menu-poster-rows">
-      {ROWS.map(({ name, y, height }) => (
+      {ROWS.map(({ name, number }) => (
         <li key={name}>
-          <span className="sr-only">{name}</span>
-          <MenuPrint sheet={index} x={0} y={y} width={293} height={height} />
+          <div className="menu-poster-row menu-ink">
+            <span className="menu-poster-row-name">{name}</span>
+            <span aria-hidden="true" className="menu-poster-row-num">
+              {number}
+            </span>
+          </div>
+          <span aria-hidden="true" className="menu-poster-row-rule menu-ink" />
         </li>
       ))}
     </ol>

@@ -1,0 +1,291 @@
+.site-footer {
+  --footer-strip: clamp(44px, 3vw, 54px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #f39dc7;
+  background-image:
+    linear-gradient(to top, #201d1d var(--footer-strip), transparent var(--footer-strip)),
+    url("../../assets/menu/poster-paper.webp");
+  background-blend-mode: normal, multiply;
+  background-size: 100% 100%, cover;
+  color: #171717;
+}
+
+.footer-artwork-wrap {
+  --footer-illustration-width: min(28cqw, 78cqh);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  pointer-events: none;
+}
+
+.footer-artwork {
+  position: absolute;
+  inset: 0;
+  border: solid transparent;
+  border-width: 0 1px;
+  /* Stretch the empty centre of the artwork to preserve the proportions of both illustrations. */
+  border-image-source: url("../../assets/footer/footer-paper.webp");
+  border-image-slice: 0 26% fill;
+  border-image-width: 0 var(--footer-illustration-width);
+}
+
+.footer-illustration {
+  position: absolute;
+  inset-block: 0;
+  width: var(--footer-illustration-width);
+}
+
+.footer-illustration-left {
+  left: 0;
+  /* The cuff passes behind the torn edge along the bottom of the paper. */
+  clip-path: polygon(0 0, 100% 0, 100% 83%, 64% 84%, 35% 92%, 20% 91%, 0 86%);
+}
+
+.footer-illustration-right {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 77% 85%, 42% 88%, 24% 90%, 0 88%);
+}
+
+.footer-hand,
+.footer-palm {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.footer-hand {
+  top: 48%;
+  left: 4%;
+  width: 65%;
+  height: 45%;
+  background-image: url("../../assets/footer/footer-hand.webp");
+}
+
+.footer-palm {
+  top: 25%;
+  right: 9.5%;
+  width: 75%;
+  height: 60%;
+  background-image: url("../../assets/footer/footer-palm.webp");
+}
+
+.footer-content {
+  display: grid;
+  justify-items: center;
+  row-gap: 4px;
+  padding: clamp(12px, 1vw, 20px) 16px 14px;
+}
+
+.footer-brand {
+  display: block;
+  width: clamp(226px, 25vw, 428px);
+}
+
+.footer-wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.footer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-oswald), Arial, sans-serif;
+  font-size: clamp(16px, 1.25vw, 24px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.footer-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding-inline: clamp(12px, 1.35vw, 25px);
+}
+
+.footer-nav a + a::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  width: 2px;
+  height: .95em;
+  background: #eb2b53;
+}
+
+.footer-nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 24% 5px;
+  height: 2px;
+  border-radius: 50%;
+  background: #eb2b53;
+  transform: scaleX(0) rotate(-3deg);
+  transform-origin: left;
+}
+
+.footer-nav a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1) rotate(-3deg);
+}
+
+.footer-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  scroll-margin-block: 3rem;
+}
+
+.footer-social {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(32px, 2.2vw, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff0d9;
+}
+
+.footer-social svg {
+  width: 56%;
+  height: 56%;
+  fill: currentColor;
+}
+
+.footer-contact {
+  font-family: var(--font-oswald), Arial, sans-serif;
+  font-size: clamp(12px, .85vw, 15px);
+  font-style: normal;
+  letter-spacing: .04em;
+  text-align: center;
+}
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--footer-strip);
+  padding: 10px 20px 8px;
+  color: #fff0d9;
+}
+
+.footer-bottom p {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 30px);
+  font-family: var(--font-oswald), Arial, sans-serif;
+  font-size: clamp(10px, .8vw, 15px);
+  letter-spacing: .14em;
+  line-height: 1.4;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.footer-bottom p::before,
+.footer-bottom p::after {
+  content: "";
+  width: clamp(25px, 5.5vw, 94px);
+  flex-shrink: 0;
+  height: 1px;
+  background: currentColor;
+}
+
+.site-footer a:hover {
+  color: #b7163d;
+}
+
+.site-footer a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-hand,
+  .footer-palm {
+    background-image: none;
+  }
+
+  .footer-hand::before,
+  .footer-palm::before {
+    content: "";
+    position: absolute;
+    /* Match the transparent margin around the illustrations in each atlas frame. */
+    inset: -25%;
+    background-repeat: no-repeat;
+    background-size: 400% 400%;
+    /* Sweep across one row at a time in the four-by-four atlas. */
+    animation:
+      footer-frame-column calc(var(--footer-cycle-duration) / 4) steps(4, jump-none) infinite,
+      footer-frame-row var(--footer-cycle-duration) steps(4, jump-none) infinite;
+    animation-play-state: paused;
+  }
+
+  .footer-hand::before {
+    --footer-cycle-duration: 1.2s;
+    background-image: url("../../assets/footer/footer-hand-frames.webp");
+  }
+
+  .footer-palm::before {
+    --footer-cycle-duration: 1.6s;
+    background-image: url("../../assets/footer/footer-palm-frames.webp");
+  }
+
+  .footer-artwork-wrap[data-inview] :is(.footer-hand, .footer-palm)::before {
+    animation-play-state: running;
+  }
+
+  .footer-nav a::after {
+    transition: transform 180ms ease-out;
+  }
+}
+
+@keyframes footer-frame-column {
+  from { background-position-x: 0; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes footer-frame-row {
+  from { background-position-y: 0; }
+  to { background-position-y: 100%; }
+}
+
+@media (max-width: 700px) {
+  .site-footer {
+    --footer-strip: 50px;
+  }
+
+  .footer-artwork-wrap {
+    top: auto;
+    bottom: calc(var(--footer-strip) - 20px);
+    height: clamp(104px, 30vw, 140px);
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+
+  .footer-content {
+    padding: 14px 10px 15px;
+  }
+
+  .footer-brand {
+    width: min(72vw, 310px);
+  }
+
+  .footer-nav a {
+    padding-inline: clamp(7px, 2.2vw, 14px);
+  }
+
+  .footer-bottom p {
+    max-width: 290px;
+  }
+
+  .footer-bottom p::before,
+  .footer-bottom p::after {
+    display: none;
+  }
+}

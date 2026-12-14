@@ -1,11 +1,22 @@
 .faces-section {
   position: relative;
   isolation: isolate;
+  background: #e7e7e7;
+}
+
+.faces-stage {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
   display: grid;
   place-items: center;
-  min-height: 100svh;
-  background: #e7e7e7;
+  height: 100dvh;
+}
+
+@media (pointer: coarse) {
+  .faces-stage {
+    touch-action: pan-y;
+  }
 }
 
 .faces-paper {
