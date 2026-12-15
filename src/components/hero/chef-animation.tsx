@@ -2,7 +2,8 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFramePlayback } from "../motion/use-frame-playback";
 import blink1 from "@/assets/hero/anim/chef-blink-1.webp";
 import blink2 from "@/assets/hero/anim/chef-blink-2.webp";
 import lift1 from "@/assets/hero/anim/chef-lift-1.webp";
@@ -16,7 +17,7 @@ import stir2 from "@/assets/hero/anim/chef-stir-2.webp";
 import stir3 from "@/assets/hero/anim/chef-stir-3.webp";
 import stir4 from "@/assets/hero/anim/chef-stir-4.webp";
 import stir5 from "@/assets/hero/anim/chef-stir-5.webp";
-import { createChannel, prefersReducedMotion, randomBetween, type FrameStep } from "@/lib/frame-player";
+import { createChannel, randomBetween, type FrameStep } from "@/lib/frame-player";
 import { STAGE_MEDIA } from "./stage-media";
 
 const BODY_FRAMES = [rest, stir1, stir2, stir3, stir4, stir5, lift1, lift2];
@@ -61,8 +62,11 @@ export function ChefAnimation({ alt, sizes }: ChefAnimationProps) {
   const [smokeFrame, setSmokeFrame] = useState(0);
   const [blinkFrame, setBlinkFrame] = useState(HIDDEN);
 
+  const stackRef = useRef<HTMLDivElement>(null);
+  const { mounted, playing } = useFramePlayback(stackRef);
+
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    if (!playing) {
       return;
     }
     const body = createChannel(setBodyFrame);
@@ -109,24 +113,26 @@ export function ChefAnimation({ alt, sizes }: ChefAnimationProps) {
       body.stop();
       smoke.stop();
       blink.stop();
+      setBlinkFrame(HIDDEN);
+      setBodyFrame(REST);
     };
-  }, []);
+  }, [playing]);
 
   return (
-    <div className="relative aspect-[968/1341] w-full">
-      {BODY_FRAMES.map((frame, index) => (
+    <div ref={stackRef} className="relative aspect-[968/1341] w-full">
+      {(mounted ? BODY_FRAMES : [BODY_FRAMES[0]]).map((frame, index) => (
         <Image
           key={frame.src}
           src={frame}
           alt={index === REST ? alt : ""}
           aria-hidden={index === REST ? undefined : true}
           loading="eager"
-          fetchPriority={index === REST ? "high" : undefined}
+          fetchPriority={index === REST ? "high" : "low"}
           sizes={sizes}
-          className={clsx("absolute inset-0 h-full w-full", index !== bodyFrame && "invisible")}
+          className={clsx("absolute inset-0 h-full w-full", index !== (playing ? bodyFrame : REST) && "invisible")}
         />
       ))}
-      {SMOKE_FRAMES.map((frame, index) => (
+      {(mounted ? SMOKE_FRAMES : [SMOKE_FRAMES[0]]).map((frame, index) => (
         <Image
           key={frame.src}
           src={frame}
@@ -134,11 +140,11 @@ export function ChefAnimation({ alt, sizes }: ChefAnimationProps) {
           aria-hidden
           loading="eager"
           sizes={`${STAGE_MEDIA} 8vw, 12vw`}
-          className={clsx("absolute h-auto", index !== smokeFrame && "invisible")}
+          className={clsx("absolute h-auto", index !== (playing ? smokeFrame : 0) && "invisible")}
           style={SMOKE_BOX}
         />
       ))}
-      {BLINK_FRAMES.map((frame, index) => (
+      {(mounted ? BLINK_FRAMES : []).map((frame, index) => (
         <Image
           key={frame.src}
           src={frame}
@@ -146,7 +152,7 @@ export function ChefAnimation({ alt, sizes }: ChefAnimationProps) {
           aria-hidden
           loading="eager"
           sizes={`${STAGE_MEDIA} 4vw, 6vw`}
-          className={clsx("absolute h-auto", index !== blinkFrame && "invisible")}
+          className={clsx("absolute h-auto", index !== (playing ? blinkFrame : HIDDEN) && "invisible")}
           style={EYES_BOX}
         />
       ))}

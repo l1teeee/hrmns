@@ -10,7 +10,7 @@
   isolation: isolate;
   display: grid;
   justify-items: center;
-  height: 100svh;
+  height: 100dvh;
   overflow: hidden;
   color: #cf1714;
 }
@@ -82,6 +82,7 @@
 /* One root for the poster and its torn edge: HorizontalPan takes its panels from Children.toArray, which would flatten a fragment. */
 .menu-poster-sheet {
   position: relative;
+  height: 100%;
 }
 
 /* The torn left edge leads the poster across the white page during the pan (same media as PAN_MEDIA in horizontal-pan.tsx) and is off screen once the poster lands.
@@ -97,7 +98,7 @@
     inset-block: 0;
     /* Tucked 1px under the poster so its shadow never shows through the join. */
     right: calc(100% - 1px);
-    width: 7svh;
+    width: 7dvh;
     pointer-events: none;
     filter: drop-shadow(-3px 0 6px rgb(20 20 20 / 0.3));
   }
@@ -356,23 +357,27 @@
   display: none;
 }
 
-.menu-poster-cta {
+.menu-poster-arrow {
   display: grid;
   align-content: center;
   width: 52%;
   min-height: 44px;
   margin-left: auto;
-  pointer-events: auto;
 }
 
-.menu-poster-cta:focus-visible {
-  outline: 2px dashed currentColor;
-  outline-offset: 3px;
+@media (orientation: landscape) and (height < 32rem) {
+  .menu-poster-index { right: max(5.5%, 3.25rem); }
 }
 
 @media (max-aspect-ratio: 1/1) {
+  /* The caption sits above the cooks in portrait, so it needs no moving cut-out. */
+  .menu-poster-caption-white,
+  .menu-caption-geometry {
+    display: none;
+  }
+
   .menu-poster-board {
-    width: min(100%, 50svh);
+    width: min(100%, 50dvh);
   }
 
   .menu-poster-halftone-corner {
@@ -452,7 +457,6 @@
     right: max(14.4%, 3.35rem);
     left: 8.8%;
     display: block;
-    pointer-events: auto;
   }
 
   .menu-poster-rows {
@@ -491,7 +495,7 @@
     margin-top: 0.4cqw;
   }
 
-  .menu-poster-cta {
+  .menu-poster-arrow {
     width: 42%;
     min-height: 36px;
   }
@@ -538,16 +542,6 @@
   .menu-caption-mask-frame:nth-child(2) { animation-delay: -0.8s; }
   .menu-caption-mask-frame:nth-child(3) { animation-delay: -0.4s; }
 
-  .menu-poster-cta svg {
-    animation: menu-arrow-nudge 3.5s 800ms ease-in-out infinite var(--play);
-    transition: translate 180ms ease-out;
-  }
-
-  .menu-poster-cta:is(:hover, :focus-visible) svg {
-    animation-play-state: paused;
-    translate: 5% 0;
-  }
-
   /* Stepped boil like the hero's bursts, out of phase so the prints never move together. */
   .menu-poster::before, .menu-poster-tear-paper::before {
     transform-origin: 0 100%;
@@ -565,7 +559,9 @@
   }
 }
 
-@media (forced-colors: active) {
+/* Keep the printed paper on touch screens without rasterizing multiple SVG
+   turbulence passes on every moving letter, rule and arrow at device DPR. */
+@media (pointer: coarse), (forced-colors: active) {
   .menu-ink {
     filter: none;
     mix-blend-mode: normal;
@@ -580,11 +576,6 @@
 @keyframes menu-chef-in {
   from { transform: translateY(16%) rotate(-2deg); }
   to { transform: none; }
-}
-
-@keyframes menu-arrow-nudge {
-  0%, 65%, 100% { transform: none; }
-  78% { transform: translateX(5%); }
 }
 
 @keyframes menu-boil {

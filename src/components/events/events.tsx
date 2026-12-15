@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
@@ -17,10 +17,17 @@ gsap.registerPlugin(useGSAP, Draggable, InertiaPlugin);
 
 const PIECE_SIZES = "(max-aspect-ratio: 1/1) 55vw, 30vw";
 
-function CollagePiece({ piece }: { piece: Piece }) {
+function isInitialViewportPiece(piece: Piece): boolean {
+  const [lx] = piece.landscape;
+  const [px] = piece.portrait;
+  return (lx >= 0 && lx <= 100) || (px >= 0 && px <= 100);
+}
+
+function CollagePiece({ piece, preload }: { piece: Piece; preload: boolean }) {
   const [x, y, width] = piece.landscape;
   const [portraitX, portraitY, portraitWidth] = piece.portrait;
   const media = piece.kind === "photo" ? EVENT_PHOTOS[piece.photo] : undefined;
+  const eager = preload && isInitialViewportPiece(piece);
   return (
     <div
       className="events-piece"
@@ -43,6 +50,9 @@ function CollagePiece({ piece }: { piece: Piece }) {
               src={media.kind === "image" ? media.src : media.poster}
               alt={media.alt}
               fill
+              loading={eager ? "eager" : "lazy"}
+              decoding="async"
+              placeholder={media.kind === "image" && typeof media.src !== "string" ? "blur" : undefined}
               sizes={PIECE_SIZES}
               draggable={false}
               className="events-photo"
@@ -73,11 +83,12 @@ function Bolt({ flipped }: { flipped?: boolean }) {
   );
 }
 
-export function EventsCollage({ active }: { active: boolean }) {
+export function EventsCollage({ active, preload = active }: { active: boolean; preload?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Draggable | null>(null);
   const galleryRef = useRef<HTMLDialogElement>(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   useGSAP(() => {
     if (!active) return;
@@ -100,6 +111,7 @@ export function EventsCollage({ active }: { active: boolean }) {
         type: touch ? "x" : "x,y",
         bounds: bounds(),
         allowNativeTouchScrolling: true,
+        minimumMovement: touch ? 24 : 3,
         dragClickables: false,
         edgeResistance: 1,
         inertia: !conditions?.reduce,
@@ -158,6 +170,7 @@ export function EventsCollage({ active }: { active: boolean }) {
     if (!gallery) {
       throw new Error("The events gallery is not mounted.");
     }
+    setGalleryOpen(true);
     gallery.showModal();
   }
 
@@ -179,7 +192,7 @@ export function EventsCollage({ active }: { active: boolean }) {
           </filter>
         </svg>
         <div ref={canvasRef} className="events-canvas">
-          {PIECES.map((piece) => <CollagePiece key={piece.kind === "photo" ? piece.photo : piece.art} piece={piece} />)}
+          {PIECES.map((piece) => <CollagePiece key={piece.kind === "photo" ? piece.photo : piece.art} piece={piece} preload={preload} />)}
           <div className="events-lockup">
             <h2 className="events-title" id="events-title">
               <span className="sr-only">Eventos</span>
@@ -194,7 +207,7 @@ export function EventsCollage({ active }: { active: boolean }) {
           </div>
         </div>
       </div>
-      <EventsGallery ref={galleryRef} />
+      <EventsGallery ref={galleryRef} open={galleryOpen} onClose={() => setGalleryOpen(false)} />
     </>
   );
 }

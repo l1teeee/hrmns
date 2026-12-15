@@ -18,6 +18,7 @@ export function FrameStack({ ref, frames, frame, sizes, className }: FrameStackP
           key={image.src}
           src={image}
           alt=""
+          loading={index === 0 ? "lazy" : "eager"}
           sizes={sizes}
           className={clsx("absolute inset-0 h-full w-full", index !== frame && "invisible")}
         />

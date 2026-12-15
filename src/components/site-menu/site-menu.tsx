@@ -26,8 +26,9 @@ const RECEIPT_PAPER: CSSProperties = {
   backgroundBlendMode: "multiply",
 };
 
-const DESKTOP = "(min-width: 48rem)";
-const PHONE = "(max-width: 47.999rem)";
+// Match the receipt-top variant. Short landscape screens need a side tab too.
+const DESKTOP = "(min-width: 48rem) and (min-height: 32rem)";
+const PHONE = `not all and ${DESKTOP}`;
 const REDUCED = "(prefers-reduced-motion: reduce)";
 // The closed receipt moves this much further out, so its soft shadow clears the screen edge too.
 const HIDE_GAP = 24;
@@ -152,18 +153,18 @@ export function SiteMenu() {
     <nav
       ref={rootRef}
       aria-label="Principal"
-      className="pointer-events-none fixed right-0 top-0 z-[60] md:right-[50px] [html:not([data-ready])_&]:invisible"
+      className="pointer-events-none fixed right-0 top-0 z-[60] receipt-top:right-[50px] [html:not([data-ready])_&]:invisible"
     >
       <div
         ref={shellRef}
-        className="pointer-events-auto relative mt-3 receipt-shadow md:mt-0"
+        className="pointer-events-auto relative mt-3 receipt-shadow receipt-top:mt-0"
       >
         <div
           ref={panelRef}
           id="site-menu-panel"
           inert={!open}
           style={RECEIPT_PAPER}
-          className="receipt-tear-bottom w-[min(20rem,82vw)] px-5 pt-5 pb-8 text-ink md:w-[25rem] md:px-7 md:pt-7 md:pb-10"
+          className="receipt-tear-bottom max-h-[calc(100dvh_-_1.5rem)] w-[min(20rem,100vw_-_4.25rem)] overflow-y-auto overscroll-contain px-5 pt-5 pb-8 text-ink receipt-top:max-h-[calc(100dvh_-_7rem)] receipt-top:w-[25rem] receipt-top:px-7 receipt-top:pt-7 receipt-top:pb-10"
         >
           <p className="text-center font-brush text-[1.6rem] leading-none tracking-[0.04em]">
             Hermanos de Leche
@@ -203,22 +204,22 @@ export function SiteMenu() {
           aria-controls="site-menu-panel"
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
           onClick={toggle}
-          onPointerEnter={() => {
-            if (!open) motionRef.current?.tug(true);
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse" && !open) motionRef.current?.tug(true);
           }}
-          onPointerLeave={() => {
-            if (!open) motionRef.current?.tug(false);
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse" && !open) motionRef.current?.tug(false);
           }}
           style={RECEIPT_PAPER}
-          className="receipt-tear-left absolute right-full top-[17.5rem] -z-10 flex h-[7.5rem] w-[4.15rem] flex-row-reverse items-center justify-center gap-1.5 text-ink focus-visible:outline-3 focus-visible:-outline-offset-[6px] focus-visible:outline-ink md:receipt-tear-bottom md:right-0 md:top-[calc(100%-0.55rem)] md:h-[6.65rem] md:w-[7.5rem] md:flex-col md:justify-start md:gap-2 md:pt-[2.7rem]"
+          className="receipt-tear-left absolute right-full top-[min(17.5rem,50svh_-_4.5rem)] -z-10 flex h-[7.5rem] w-[4.25rem] flex-row-reverse items-center justify-center gap-1.5 text-ink focus-visible:outline-3 focus-visible:-outline-offset-[6px] focus-visible:outline-ink receipt-top:receipt-tear-bottom receipt-top:right-0 receipt-top:top-[calc(100%-0.55rem)] receipt-top:h-[6.65rem] receipt-top:w-[7.5rem] receipt-top:flex-col receipt-top:justify-start receipt-top:gap-2 receipt-top:pt-[2.7rem]"
         >
           <span
             aria-hidden="true"
-            className="block h-[78%] border-r-[3px] border-dotted border-ink md:h-0 md:w-[78%] md:border-r-0 md:border-t-[3px]"
+            className="block h-[78%] border-r-[3px] border-dotted border-ink receipt-top:h-0 receipt-top:w-[78%] receipt-top:border-r-0 receipt-top:border-t-[3px]"
           />
           <span
             aria-hidden="true"
-            className="font-display text-[1.05rem] uppercase leading-none tracking-[0.06em] [writing-mode:vertical-rl] md:text-[1.15rem] md:[writing-mode:horizontal-tb]"
+            className="font-display text-[1.05rem] uppercase leading-none tracking-[0.06em] [writing-mode:vertical-rl] receipt-top:text-[1.15rem] receipt-top:[writing-mode:horizontal-tb]"
           >
             Jálame
           </span>

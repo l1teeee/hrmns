@@ -5,7 +5,7 @@ import { STAGE_MEDIA } from "./stage-media";
 
 export function HeroHeader() {
   return (
-    <header className="absolute inset-x-0 top-0 z-[2]">
+    <header className="absolute inset-x-0 top-[1.6%] z-[2] stage:top-0">
       <Link
         href="/"
         aria-label="Hermanos de Leche, inicio"

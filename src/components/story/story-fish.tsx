@@ -9,8 +9,8 @@ import fish4 from "@/assets/story/layers/fish-4.webp";
 import fish5 from "@/assets/story/layers/fish-5.webp";
 import fish6 from "@/assets/story/layers/fish-6.webp";
 import fish7 from "@/assets/story/layers/fish-7.webp";
-import { createChannel, prefersReducedMotion, type FrameStep } from "@/lib/frame-player";
-import { useInView } from "./use-in-view";
+import { createChannel, type FrameStep } from "@/lib/frame-player";
+import { useFramePlayback } from "../motion/use-frame-playback";
 import { FrameStack } from "./frame-stack";
 
 const FRAMES = [fish0, fish1, fish2, fish3, fish4, fish5, fish6, fish7];
@@ -46,11 +46,11 @@ type StoryFishProps = {
 
 export function StoryFish({ sizes }: StoryFishProps) {
   const stackRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(stackRef);
+  const { mounted, playing } = useFramePlayback(stackRef);
   const [frame, setFrame] = useState(REST);
 
   useEffect(() => {
-    if (!inView || prefersReducedMotion()) {
+    if (!playing) {
       return;
     }
     const fish = createChannel(setFrame);
@@ -63,13 +63,13 @@ export function StoryFish({ sizes }: StoryFishProps) {
     };
     run();
     return () => fish.stop();
-  }, [inView]);
+  }, [playing]);
 
   return (
     <FrameStack
       ref={stackRef}
-      frames={FRAMES}
-      frame={inView ? frame : REST}
+      frames={mounted ? FRAMES : [FRAMES[REST]]}
+      frame={playing ? frame : REST}
       sizes={sizes}
       className="aspect-[1000/1378]"
     />

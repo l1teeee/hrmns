@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "@/lib/frame-player";
+import { useFramePlayback } from "../motion/use-frame-playback";
 
 // Three outlines of one blob with identical path commands, so SMIL can morph between them.
 // viewBox units map onto the HeroArt box: x = percent * 12.16, y = percent * 10.
@@ -16,17 +16,21 @@ const MORPH_EASE = "0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1";
 export function HeroCloud() {
   const morphRef = useRef<SVGAnimateElement>(null);
 
+  const stackRef = useRef<SVGSVGElement>(null);
+  const { playing } = useFramePlayback(stackRef);
+
   useEffect(() => {
     const morph = morphRef.current;
-    if (!morph || prefersReducedMotion()) {
+    if (!morph || !playing) {
       return;
     }
     morph.beginElement();
     return () => morph.endElement();
-  }, []);
+  }, [playing]);
 
   return (
     <svg
+      ref={stackRef}
       viewBox="0 0 1216 1000"
       preserveAspectRatio="none"
       aria-hidden="true"

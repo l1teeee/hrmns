@@ -20,7 +20,7 @@ export function Hero() {
     <section
       id="inicio"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh items-center overflow-hidden bg-paper-pink p-(--hero-inset) text-ink [--hero-inset:16px] stage:[--hero-inset:clamp(28px,7vmin,80px)] [--stage-h:calc(100svh_-_2*var(--hero-inset))]"
+      className="relative isolate flex min-h-dvh items-center overflow-hidden bg-paper-pink p-(--hero-inset) text-ink [--hero-inset:16px] stage:[--hero-inset:clamp(28px,7vmin,80px)] [--stage-h:calc(100dvh_-_2*var(--hero-inset))]"
     >
       <Image src={paper} alt="" fill sizes="100vw" placeholder="blur" loading="eager" className="-z-20 object-cover" />
       <div className="@container relative mx-auto h-(--stage-h) w-[min(100%,calc(var(--stage-h)*9/16))] stage:aspect-video stage:h-auto stage:w-[min(100%,calc(var(--stage-h)*16/9))]">
@@ -125,7 +125,7 @@ export function Hero() {
           className="absolute inset-x-0 bottom-[3%] h-auto w-full motion-safe:[animation-delay:300ms] motion-safe:animate-hero-rise stage:hidden"
         />
         <HeroArt />
-        <p className="absolute bottom-[3.5%] left-[14%] w-[72%] overflow-hidden -rotate-1 bg-butter px-[0.6em] py-[0.45em] text-center font-hand text-[length:min(4.1cqw,calc(var(--stage-h)*0.0203))] leading-none whitespace-nowrap uppercase text-ink [-webkit-text-stroke:0.035em_currentColor] [paint-order:stroke_fill] motion-safe:[animation-delay:1000ms] motion-safe:animate-hero-rise stage:hidden">
+        <p className="absolute bottom-[3.5%] left-[9%] w-[82%] overflow-hidden -rotate-1 bg-butter px-[0.55em] py-[0.45em] text-center font-hand text-[length:min(3.45cqw,calc(var(--stage-h)*0.0172))] leading-none whitespace-nowrap uppercase text-ink [-webkit-text-stroke:0.035em_currentColor] [paint-order:stroke_fill] motion-safe:[animation-delay:1000ms] motion-safe:animate-hero-rise stage:hidden">
           <span className="block ink-worn">Leche de tigre / Buenos ritmos / Amigxs</span>
         </p>
       </div>

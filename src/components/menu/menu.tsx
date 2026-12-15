@@ -1,6 +1,5 @@
 import { Reveal } from "@/components/motion/reveal";
 import { MenuArt } from "./menu-art";
-import { MenuCta } from "./menu-cta";
 import { MenuHalftone } from "./menu-halftone";
 import { MenuList } from "./menu-list";
 import { MenuPrint } from "./menu-print";
@@ -41,7 +40,9 @@ export function Menu() {
             <MenuList />
             <div className="menu-poster-footer">
               <MenuPrint glyph="bottomRays" className="menu-poster-bottom-rays menu-ink" />
-              <MenuCta />
+              <div aria-hidden="true" className="menu-poster-arrow">
+                <MenuPrint glyph="arrow" className="menu-ink" />
+              </div>
             </div>
           </Reveal>
         </div>

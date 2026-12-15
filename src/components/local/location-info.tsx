@@ -15,7 +15,7 @@ const COPY_TOOLTIP: Record<CopyStatus, string> = {
   failed: "No se pudo copiar",
 };
 
-export function LocationInfo({ onHoldChange }: { onHoldChange: (holding: boolean) => void }) {
+export function LocationInfo() {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
 
   useEffect(() => {
@@ -34,13 +34,7 @@ export function LocationInfo({ onHoldChange }: { onHoldChange: (holding: boolean
   }
 
   return (
-    <address
-      className="local-location"
-      onPointerEnter={() => onHoldChange(true)}
-      onPointerLeave={() => onHoldChange(false)}
-      onFocus={() => onHoldChange(true)}
-      onBlur={() => onHoldChange(false)}
-    >
+    <address className="local-location">
       <span className="local-location-label">Ubicación</span>
       <button
         type="button"
@@ -61,7 +55,6 @@ export function LocationInfo({ onHoldChange }: { onHoldChange: (holding: boolean
           href={GOOGLE_MAPS_URL}
           target="_blank"
           rel="noopener noreferrer"
-          data-tooltip="Ir a Google Maps"
           aria-label="Ir a Google Maps"
         >
           Google Maps
@@ -71,7 +64,6 @@ export function LocationInfo({ onHoldChange }: { onHoldChange: (holding: boolean
           href={WAZE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          data-tooltip="Ir a Waze"
           aria-label="Ir a Waze"
         >
           Waze

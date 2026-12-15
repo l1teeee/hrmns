@@ -21,6 +21,11 @@
   pointer-events: none;
 }
 
+/* Keep the footprint observable without loading both animation atlases at startup. */
+@media (scripting: enabled) {
+  .footer-artwork-wrap:not([data-inview]) > * { display: none; }
+}
+
 .footer-artwork {
   position: absolute;
   inset: 0;
@@ -278,7 +283,10 @@
 
   .footer-nav a {
     padding-inline: clamp(7px, 2.2vw, 14px);
+    min-height: 44px;
   }
+
+  .footer-social { width: 44px; }
 
   .footer-bottom p {
     max-width: 290px;

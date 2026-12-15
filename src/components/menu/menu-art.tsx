@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import chefBoil1 from "@/assets/menu/poster-chefs-boil-1.webp";
 import chefBoil2 from "@/assets/menu/poster-chefs-boil-2.webp";
@@ -15,6 +15,7 @@ export function MenuArt() {
   const captionGeometry = useRef<SVGSVGElement>(null);
   const chefGeometry = useRef<SVGSVGElement>(null);
   const maskShape = useRef<SVGGElement>(null);
+  const [needsMask, setNeedsMask] = useState(false);
 
   useEffect(() => {
     const caption = captionGeometry.current;
@@ -39,7 +40,10 @@ export function MenuArt() {
     };
     const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
-      if (entry.isIntersecting) alignMask();
+      if (entry.isIntersecting && entry.boundingClientRect.width > 0) {
+        setNeedsMask(true);
+        alignMask();
+      }
     });
     observer.observe(caption);
     return () => {
@@ -70,7 +74,7 @@ export function MenuArt() {
               <defs>
                 <mask id="menu-caption-chefs" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" style={{ maskType: "alpha" }}>
                   <g ref={maskShape}>
-                    {CHEF_FRAMES.map((image) => (
+                    {needsMask && CHEF_FRAMES.map((image) => (
                       <image key={image.src} href={image.src} width={image.width} height={image.height} className="menu-caption-mask-frame" />
                     ))}
                   </g>
@@ -82,9 +86,15 @@ export function MenuArt() {
       </Reveal>
       <Reveal className="menu-poster-chef" rootMargin="0px -12% 0px 0px">
         <div className="menu-poster-chef-print">
-          <Image src={chefBoil1} alt="Dos cocineros sonríen detrás de la barra, listos para servir." unoptimized />
-          <Image src={chefBoil2} alt="" unoptimized />
-          <Image src={chefBoil3} alt="" unoptimized />
+          {CHEF_FRAMES.map((image, index) => (
+            <Image
+              key={image.src}
+              src={image}
+              alt={index === 0 ? "Dos cocineros sonríen detrás de la barra, listos para servir." : ""}
+              sizes="(orientation: portrait) min(100vw, 50dvh), 51vw"
+              fetchPriority="low"
+            />
+          ))}
           <svg ref={chefGeometry} aria-hidden="true" className="menu-caption-geometry" />
           <MenuPrint glyph="bottomRays" className="menu-poster-chef-rays menu-poster-chef-rays-left menu-ink" />
           <MenuPrint glyph="topRays" className="menu-poster-chef-rays menu-poster-chef-rays-right menu-ink" />

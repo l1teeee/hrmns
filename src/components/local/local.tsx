@@ -1,8 +1,5 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import afterTable from "@/assets/local/after-table.webp";
@@ -33,8 +30,6 @@ import tostadas from "@/assets/local/tostadas.webp";
 import { LocationInfo } from "./location-info";
 import "./local.css";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
-
 type Card = {
   landscape: [number, number];
   portrait: [number, number];
@@ -42,8 +37,6 @@ type Card = {
   angle: number;
   photo: StaticImageData;
 };
-
-type Phase = "collage" | "spotlight";
 
 // The coordinates mark the centre of each print. Later prints overlap the earlier ones.
 const CARDS: Card[] = [
@@ -73,80 +66,38 @@ const CARDS: Card[] = [
   { landscape: [45, 38], portrait: [38, 56], scale: 1, angle: -6, photo: diningRoom },
 ];
 
-const CUT_STEP_MS = 80;
-const COLLAGE_DURATION_MS = (CARDS.length - 1) * CUT_STEP_MS + 900;
-const SPOTLIGHT_DURATION_MS = 6400;
+const CUT_STEP_MS = 60;
+const COLLAGE_DURATION_MS = (CARDS.length - 1) * CUT_STEP_MS + 450;
 
 export function Local() {
-  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  const [phase, setPhase] = useState<Phase>("collage");
-  const [looped, setLooped] = useState(false);
-  const [holdingLocation, setHoldingLocation] = useState(false);
-
-  useGSAP(() => {
-    const media = gsap.matchMedia(sectionRef);
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(".local-stage", { yPercent: -64 }, {
-        yPercent: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top bottom",
-          end: "top top",
-          scrub: true,
-        },
-      });
-    });
-    return () => media.revert();
-  }, { scope: sectionRef });
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) {
-      throw new Error("Local needs its stage element to be mounted.");
-    }
-    const visibleShare = 0.72;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.intersectionRatio < visibleShare) return;
-        setInView(true);
-        observer.disconnect();
-      },
-      { threshold: visibleShare },
-    );
+    if (!stage) return;
+
+    let visible = false;
+    const syncPlayback = () => setInView(visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
     observer.observe(stage);
-    return () => observer.disconnect();
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!inView) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (phase === "spotlight" && holdingLocation) return;
-
-    const duration = phase === "collage" ? COLLAGE_DURATION_MS : SPOTLIGHT_DURATION_MS;
-    const timer = window.setTimeout(() => {
-      if (phase === "collage") {
-        setPhase("spotlight");
-      } else {
-        setLooped(true);
-        setPhase("collage");
-      }
-    }, duration);
-
-    return () => window.clearTimeout(timer);
-  }, [inView, phase, holdingLocation]);
-
   return (
-    <section ref={sectionRef} id="local" aria-labelledby="local-title" className="local-section">
+    <section id="local" aria-labelledby="local-title" className="local-section">
       <div
         ref={stageRef}
         data-inview={inView ? "" : undefined}
-        data-phase={phase}
-        data-looped={looped ? "" : undefined}
         className="local-stage"
-        style={{ "--spotlight-duration": `${SPOTLIGHT_DURATION_MS}ms` } as CSSProperties}
+        style={{ "--collage-duration": `${COLLAGE_DURATION_MS}ms` } as CSSProperties}
       >
         <div aria-hidden="true" className="local-collage">
           {CARDS.map(({ landscape, portrait, scale, angle, photo }, index) => (
@@ -167,7 +118,6 @@ export function Local() {
                 src={photo}
                 alt=""
                 fill
-                placeholder="blur"
                 sizes="(max-aspect-ratio: 1/1) 52vw, 35vw"
                 className="local-photo"
               />
@@ -181,7 +131,7 @@ export function Local() {
             alt="Fachada nocturna de Hermanos de Leche"
             fill
             placeholder="blur"
-            sizes="(max-aspect-ratio: 1/1) 100vw, 80vh"
+            sizes="(max-aspect-ratio: 1/1) 90vw, 54vh"
             className="local-photo"
           />
         </div>
@@ -190,7 +140,7 @@ export function Local() {
           <span className="sr-only">El local de los hermanos</span>
         </h2>
 
-        <LocationInfo onHoldChange={setHoldingLocation} />
+        <LocationInfo />
       </div>
     </section>
   );

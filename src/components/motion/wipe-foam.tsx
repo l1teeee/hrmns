@@ -1,6 +1,5 @@
 "use client";
 
-import clsx from "clsx";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import sceneRoll0 from "@/assets/wave/scene-roll-0.webp";
@@ -37,6 +36,23 @@ const ROLL_STEPS: FrameStep[] = [
 export function WipeFoam({ active }: { active: boolean }) {
   const [frame, setFrame] = useState(REST);
 
+  // Preload only the matching orientation's frames into cache so rendering one active layer avoids stacking 10 full-screen GPU surfaces.
+  useEffect(() => {
+    const orientation = window.matchMedia("(orientation: portrait)");
+    const warmFrames = () => {
+      if (prefersReducedMotion()) return;
+      const frames = orientation.matches ? PORTRAIT_FRAMES : LANDSCAPE_FRAMES;
+      for (const image of frames.slice(1)) {
+        const preload = new window.Image();
+        preload.fetchPriority = "low";
+        preload.src = image.src;
+      }
+    };
+    warmFrames();
+    orientation.addEventListener("change", warmFrames);
+    return () => orientation.removeEventListener("change", warmFrames);
+  }, []);
+
   useEffect(() => {
     if (!active || prefersReducedMotion()) {
       return;
@@ -54,27 +70,17 @@ export function WipeFoam({ active }: { active: boolean }) {
   const shown = active ? frame : REST;
 
   return (
-    <>
-      {LANDSCAPE_FRAMES.map((image, index) => (
-        <Image
-          key={image.src}
-          src={image}
-          alt=""
-          fill
-          sizes="110vw"
-          className={clsx("object-cover object-top portrait:hidden", index !== shown && "invisible")}
-        />
-      ))}
-      {PORTRAIT_FRAMES.map((image, index) => (
-        <Image
-          key={image.src}
-          src={image}
-          alt=""
-          fill
-          sizes="110vw"
-          className={clsx("object-cover object-top landscape:hidden", index !== shown && "invisible")}
-        />
-      ))}
-    </>
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+      <source media="(orientation: landscape)" srcSet={LANDSCAPE_FRAMES[shown].src} />
+      <Image
+        src={PORTRAIT_FRAMES[shown]}
+        alt=""
+        fill
+        unoptimized
+        loading="eager"
+        className="object-cover object-top"
+      />
+    </picture>
   );
 }

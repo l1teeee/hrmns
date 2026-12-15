@@ -6,7 +6,7 @@ import "./footer.css";
 export function Footer() {
   return (
     <footer className="site-footer" aria-label="Hermanos de Leche">
-      <Reveal className="footer-artwork-wrap" rootMargin="0px" once={false}>
+      <Reveal className="footer-artwork-wrap" rootMargin="320px 0px" once={false}>
         <div className="footer-artwork" aria-hidden="true" />
         <div className="footer-illustration footer-illustration-left" aria-hidden="true">
           <div className="footer-hand" />

@@ -24,15 +24,15 @@ const ALL_EDGES: readonly Edge[] = ["top", "right", "bottom", "left"];
 
 // Later pieces overlap the prints behind them, as on the reference poster.
 export const PIECES: readonly Piece[] = [
-  { kind: "art", art: "speakers", landscape: [8, 63, 14], portrait: [13, 70, 29], ratio: "5 / 8", r: -5, torn: { seed: 53, edges: ALL_EDGES } },
+  { kind: "art", art: "speakers", landscape: [8, 63, 14], portrait: [11, 75, 25], ratio: "5 / 8", r: -5, torn: { seed: 53, edges: ALL_EDGES } },
   { kind: "art", art: "vinyl", landscape: [39, 13, 19], portrait: [54, 12, 31], ratio: "1 / 1", r: 5, torn: { seed: 11, edges: ALL_EDGES } },
-  { kind: "art", art: "waves", landscape: [83, 71, 21], portrait: [88, 70, 43], ratio: "1 / 1", r: 7, torn: { seed: 37, edges: ALL_EDGES } },
+  { kind: "art", art: "waves", landscape: [83, 71, 21], portrait: [89, 77, 36], ratio: "1 / 1", r: 7, torn: { seed: 37, edges: ALL_EDGES } },
   { kind: "art", art: "swirl", landscape: [45, 92, 20], portrait: [28, 94, 45], ratio: "7 / 5", r: -7, torn: { seed: 71, edges: ALL_EDGES } },
-  { kind: "photo", photo: 1, landscape: [65, 13, 27], portrait: [31, 30, 54], frame: "print", tone: "halftone", ratio: "7 / 4", r: -4, torn: { seed: 23, edges: ["bottom", "left"] } },
-  { kind: "photo", photo: 4, landscape: [24, 85, 26], portrait: [29, 84, 55], frame: "print", tone: "halftone", ratio: "7 / 4", r: 5, torn: { seed: 67, edges: ["top", "right"] } },
-  { kind: "photo", photo: 0, landscape: [15, 23, 28], portrait: [24, 15, 44], frame: "white", tone: "color", ratio: "4 / 3", r: -5, tape: { x: 36, y: 1, w: 32, r: -4, tone: "yellow" } },
-  { kind: "photo", photo: 2, landscape: [87, 29, 22], portrait: [81, 22, 36], frame: "white", tone: "color", ratio: "13 / 14", r: -8 },
-  { kind: "photo", photo: 3, landscape: [21, 59, 20], portrait: [28, 72, 42], frame: "white", tone: "color", ratio: "1 / 1", r: 10 },
+  { kind: "photo", photo: 1, landscape: [65, 13, 27], portrait: [31, 26, 48], frame: "print", tone: "halftone", ratio: "7 / 4", r: -4, torn: { seed: 23, edges: ["bottom", "left"] } },
+  { kind: "photo", photo: 4, landscape: [24, 85, 26], portrait: [29, 85, 53], frame: "print", tone: "halftone", ratio: "7 / 4", r: 5, torn: { seed: 67, edges: ["top", "right"] } },
+  { kind: "photo", photo: 0, landscape: [15, 23, 28], portrait: [24, 14, 43], frame: "white", tone: "color", ratio: "4 / 3", r: -5, tape: { x: 36, y: 1, w: 32, r: -4, tone: "yellow" } },
+  { kind: "photo", photo: 2, landscape: [87, 29, 22], portrait: [81, 21, 35], frame: "white", tone: "color", ratio: "13 / 14", r: -8 },
+  { kind: "photo", photo: 3, landscape: [21, 59, 20], portrait: [22, 78, 35], frame: "white", tone: "color", ratio: "1 / 1", r: 10 },
   { kind: "art", art: "sunburst", landscape: [86, 84, 15], portrait: [87, 85, 32], ratio: "1 / 1", r: 13, torn: { seed: 41, edges: ALL_EDGES } },
   { kind: "photo", photo: 5, landscape: [64, 89, 25], portrait: [62, 91, 52], frame: "white", tone: "color", ratio: "3 / 2", r: -5, tape: { x: 45, y: 0, w: 25, r: -3, tone: "beige" } },
   { kind: "photo", photo: 6, landscape: [-23, 27, 21], portrait: [-23, 26, 43], frame: "white", tone: "color", ratio: "4 / 5", r: 5, tape: { x: 55, y: 1, w: 29, r: 4, tone: "beige" } },

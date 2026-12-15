@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
 @custom-variant stage {
-  @media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
+  @media (min-aspect-ratio: 4/3) {
+    @slot;
+  }
+}
+
+@custom-variant receipt-top {
+  @media (min-width: 48rem) and (min-height: 32rem) {
     @slot;
   }
 }
@@ -541,6 +547,18 @@ html {
 
 [data-inview] .story-await {
   animation-play-state: running;
+}
+
+[data-wipe-sheet][data-covered] {
+  visibility: hidden;
+}
+
+/* CSS loops keep running under sticky layers unless paused explicitly. */
+[data-covered] #inicio *,
+[data-motion-paused] *,
+[data-motion-paused] *::before,
+[data-motion-paused] *::after {
+  animation-play-state: paused !important;
 }
 
 /* Wave wipe between sections: flat sea under the crest art, with the crest art's halftone rhythm. */

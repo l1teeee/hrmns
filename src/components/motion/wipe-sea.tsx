@@ -156,9 +156,9 @@ export function WipeSea({ active }: { active: boolean }) {
       data-sea-active={active}
       className="absolute inset-x-0 bottom-0 top-[calc(var(--foam-share)*100%)] overflow-hidden"
     >
-      <div className="pointer-events-none absolute -top-[5%] left-[12%] h-[90%] w-[16vw] origin-top rotate-[18deg] bg-gradient-to-b from-cream/40 to-transparent blur-md lg:w-[9vw] motion-safe:animate-water-rays" />
+      <div className="pointer-events-none absolute -top-[5%] left-[12%] h-[90%] w-[20vw] origin-top rotate-[18deg] bg-[linear-gradient(90deg,transparent,rgb(253_233_202/0.32)_50%,transparent)] [mask-image:linear-gradient(to_bottom,#000,transparent)] lg:w-[11vw] motion-safe:animate-water-rays" />
       <div
-        className="pointer-events-none absolute -top-[5%] left-[34%] h-[90%] w-[9vw] origin-top rotate-[18deg] bg-gradient-to-b from-cream/40 to-transparent blur-md lg:w-[5vw] motion-safe:animate-water-rays"
+        className="pointer-events-none absolute -top-[5%] left-[34%] h-[90%] w-[12vw] origin-top rotate-[18deg] bg-[linear-gradient(90deg,transparent,rgb(253_233_202/0.28)_50%,transparent)] [mask-image:linear-gradient(to_bottom,#000,transparent)] lg:w-[7vw] motion-safe:animate-water-rays"
         style={{ animationDelay: "-3.5s", animationDuration: "9s" }}
       />
       <div className="absolute inset-0 opacity-60 saturate-[0.75]">
@@ -224,7 +224,7 @@ export function WipeSea({ active }: { active: boolean }) {
             {school.fish.map((member, index) => (
               <div
                 key={`${member.offset}-${member.lift}`}
-                className={clsx("absolute left-0 top-0", member.width)}
+                className={clsx("absolute left-0 top-0", member.width, index >= 3 && "max-lg:hidden")}
                 style={{ translate: `${member.offset} ${member.lift}` }}
               >
                 <SeaCreature
@@ -338,10 +338,13 @@ export function WipeSea({ active }: { active: boolean }) {
           <Star className="block w-full motion-safe:animate-hero-twinkle" />
         </div>
       </div>
-      {BUBBLES.map(({ left, bottom, size, duration, delay }) => (
+      {BUBBLES.map(({ left, bottom, size, duration, delay }, index) => (
         <span
           key={`${left}-${bottom}`}
-          className="absolute rounded-full border-2 border-cream/80 bg-[radial-gradient(circle_at_32%_30%,var(--color-cream)_0_14%,transparent_16%)] motion-safe:animate-wipe-bubble"
+          className={clsx(
+            "absolute rounded-full border-2 border-cream/80 bg-[radial-gradient(circle_at_32%_30%,var(--color-cream)_0_14%,transparent_16%)] motion-safe:animate-wipe-bubble",
+            index % 2 === 1 && "max-lg:hidden",
+          )}
           style={{
             left,
             bottom,
@@ -352,10 +355,10 @@ export function WipeSea({ active }: { active: boolean }) {
           }}
         />
       ))}
-      {PLANKTON.map(({ left, top, size, duration, delay }) => (
+      {PLANKTON.map(({ left, top, size, duration, delay }, index) => (
         <span
           key={`${left}-${top}`}
-          className="absolute rounded-full bg-cream/70 motion-safe:animate-water-plankton"
+          className={clsx("absolute rounded-full bg-cream/70 motion-safe:animate-water-plankton", index % 2 === 1 && "max-lg:hidden")}
           style={{
             left,
             top,

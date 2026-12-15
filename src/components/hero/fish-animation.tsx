@@ -2,7 +2,8 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFramePlayback } from "../motion/use-frame-playback";
 import jump1 from "@/assets/hero/anim/fish-jump-1.webp";
 import jump2 from "@/assets/hero/anim/fish-jump-2.webp";
 import jump3 from "@/assets/hero/anim/fish-jump-3.webp";
@@ -11,7 +12,7 @@ import rest from "@/assets/hero/anim/fish-rest.webp";
 import wiggle1 from "@/assets/hero/anim/fish-wiggle-1.webp";
 import wiggle2 from "@/assets/hero/anim/fish-wiggle-2.webp";
 import wiggle3 from "@/assets/hero/anim/fish-wiggle-3.webp";
-import { createChannel, prefersReducedMotion, randomBetween, type FrameStep } from "@/lib/frame-player";
+import { createChannel, randomBetween, type FrameStep } from "@/lib/frame-player";
 
 const FRAMES = [rest, wiggle1, wiggle2, wiggle3, jump1, jump2, jump3, jump4];
 const REST = 0;
@@ -44,8 +45,11 @@ type FishAnimationProps = {
 export function FishAnimation({ sizes }: FishAnimationProps) {
   const [frame, setFrame] = useState(REST);
 
+  const stackRef = useRef<HTMLDivElement>(null);
+  const { mounted, playing } = useFramePlayback(stackRef);
+
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    if (!playing) {
       return;
     }
     const fish = createChannel(setFrame);
@@ -64,20 +68,24 @@ export function FishAnimation({ sizes }: FishAnimationProps) {
     };
 
     run();
-    return () => fish.stop();
-  }, []);
+    return () => {
+      fish.stop();
+      setFrame(REST);
+    };
+  }, [playing]);
 
   return (
-    <div className="relative aspect-[896/1421] w-full">
-      {FRAMES.map((image, index) => (
+    <div ref={stackRef} className="relative aspect-[896/1421] w-full">
+      {(mounted ? FRAMES : [FRAMES[0]]).map((image, index) => (
         <Image
           key={image.src}
           src={image}
           alt=""
           aria-hidden
           loading="eager"
+          fetchPriority={index === REST ? "auto" : "low"}
           sizes={sizes}
-          className={clsx("absolute inset-0 h-full w-full", index !== frame && "invisible")}
+          className={clsx("absolute inset-0 h-full w-full", index !== (playing ? frame : REST) && "invisible")}
         />
       ))}
     </div>

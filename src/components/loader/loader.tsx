@@ -48,7 +48,8 @@ export function Loader() {
 // page and fonts are loaded (or MAX_WAIT_MS after the navigation start).
 function ReloadLoader() {
   const [phase, setPhase] = useState<Phase>("loading");
-  const [frame, setFrame] = useState(0);
+  const [still] = useState(prefersReducedMotion);
+  const [frame, setFrame] = useState(still ? LOADER_FRAMES.length - 1 : 0);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,15 +62,8 @@ function ReloadLoader() {
     const giveUp = new Promise<void>((resolve) => window.setTimeout(resolve, Math.max(0, MAX_WAIT_MS - performance.now())));
     const pageReady = Promise.race([assetsReady, giveUp]);
 
-    function showLastFrame() {
-      setFrame(LOADER_FRAMES.length - 1);
-      return new Promise<void>((resolve) =>
-        window.setTimeout(resolve, Math.max(0, STILL_MIN_VISIBLE_MS - performance.now())),
-      );
-    }
-
-    const sequenceDone = prefersReducedMotion()
-      ? showLastFrame()
+    const sequenceDone = still
+      ? player.wait(Math.max(0, STILL_MIN_VISIBLE_MS - performance.now()))
       : player.play(LOADER_FRAMES.map(({ ms }, index) => [index, ms] as const));
     Promise.all([pageReady, sequenceDone]).then(() => {
       if (cancelled) {
@@ -82,7 +76,7 @@ function ReloadLoader() {
       cancelled = true;
       player.stop();
     };
-  }, []);
+  }, [still]);
 
   useEffect(() => {
     if (phase !== "leaving") {
@@ -94,7 +88,7 @@ function ReloadLoader() {
 
   // The browser restores the previous scroll position after a reload; keep the page at the top until the loader leaves.
   useEffect(() => {
-    if (phase !== "loading") {
+    if (phase !== "loading" || window.location.hash) {
       return;
     }
     const holdTop = () => window.scrollTo(0, 0);
@@ -123,12 +117,12 @@ function ReloadLoader() {
       style={{ transitionDuration: `${FADE_MS}ms`, backgroundColor: activeFrame.background }}
     >
       <div aria-hidden="true" className="loader-scenery pointer-events-none absolute inset-0">
-        {LOADER_BACKDROPS.map(({ scene, ...images }, index) => (
+        {LOADER_BACKDROPS.filter(({ scene }) => !still || scene === activeFrame.scene).map(({ scene, ...images }, index) => (
           <LoaderBackdrop key={scene} images={images} decor={LOADER_DECOR[scene]} active={scene === activeFrame.scene} first={index === 0} />
         ))}
       </div>
       <div className="relative aspect-square w-[min(37vw,27svh,12.6rem)]">
-        {LOADER_FRAMES.map(({ image }, index) => (
+        {LOADER_FRAMES.map(({ image }, index) => (!still || index === frame) && (
           <Image
             key={image.src}
             src={image}

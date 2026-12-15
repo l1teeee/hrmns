@@ -7,8 +7,8 @@ import waves2 from "@/assets/story/layers/waves-2.webp";
 import waves3 from "@/assets/story/layers/waves-3.webp";
 import waves4 from "@/assets/story/layers/waves-4.webp";
 import waves5 from "@/assets/story/layers/waves-5.webp";
-import { createChannel, prefersReducedMotion, type FrameStep } from "@/lib/frame-player";
-import { useInView } from "./use-in-view";
+import { createChannel, type FrameStep } from "@/lib/frame-player";
+import { useFramePlayback } from "../motion/use-frame-playback";
 import { FrameStack } from "./frame-stack";
 
 const FRAMES = [waves0, waves1, waves2, waves3, waves4, waves5];
@@ -33,11 +33,11 @@ type StoryWavesProps = {
 
 export function StoryWaves({ sizes }: StoryWavesProps) {
   const stackRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(stackRef);
+  const { mounted, playing } = useFramePlayback(stackRef);
   const [frame, setFrame] = useState(REST);
 
   useEffect(() => {
-    if (!inView || prefersReducedMotion()) {
+    if (!playing) {
       return;
     }
     const waves = createChannel(setFrame);
@@ -48,13 +48,13 @@ export function StoryWaves({ sizes }: StoryWavesProps) {
     };
     run();
     return () => waves.stop();
-  }, [inView]);
+  }, [playing]);
 
   return (
     <FrameStack
       ref={stackRef}
-      frames={FRAMES}
-      frame={inView ? frame : REST}
+      frames={mounted ? FRAMES : [FRAMES[REST]]}
+      frame={playing ? frame : REST}
       sizes={sizes}
       className="aspect-[1600/444] origin-bottom motion-safe:animate-story-heave"
     />

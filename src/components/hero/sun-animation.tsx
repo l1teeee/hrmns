@@ -2,13 +2,14 @@
 
 import clsx from "clsx";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFramePlayback } from "../motion/use-frame-playback";
 import rays1 from "@/assets/hero/anim/sun-rays-1.webp";
 import rays2 from "@/assets/hero/anim/sun-rays-2.webp";
 import rays3 from "@/assets/hero/anim/sun-rays-3.webp";
 import rest from "@/assets/hero/anim/sun-rest.webp";
 import wink from "@/assets/hero/anim/sun-wink.webp";
-import { createChannel, prefersReducedMotion, randomBetween, type FrameStep } from "@/lib/frame-player";
+import { createChannel, randomBetween, type FrameStep } from "@/lib/frame-player";
 import { STAGE_MEDIA } from "./stage-media";
 
 const FRAMES = [rest, rays1, rays2, rays3];
@@ -36,8 +37,11 @@ export function SunAnimation({ sizes }: SunAnimationProps) {
   const [frame, setFrame] = useState(REST);
   const [winking, setWinking] = useState(false);
 
+  const stackRef = useRef<HTMLDivElement>(null);
+  const { mounted, playing } = useFramePlayback(stackRef);
+
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    if (!playing) {
       return;
     }
     const rays = createChannel(setFrame);
@@ -70,31 +74,35 @@ export function SunAnimation({ sizes }: SunAnimationProps) {
     return () => {
       rays.stop();
       eye.stop();
+      setWinking(false);
     };
-  }, []);
+  }, [playing]);
 
   return (
-    <div className="sticker-halo relative aspect-[1205/1166] w-full motion-safe:animate-hero-sun-sway">
-      {FRAMES.map((image, index) => (
+    <div ref={stackRef} className="sticker-halo relative aspect-[1205/1166] w-full motion-safe:animate-hero-sun-sway">
+      {(mounted ? FRAMES : [FRAMES[0]]).map((image, index) => (
         <Image
           key={image.src}
           src={image}
           alt=""
           aria-hidden
           loading="eager"
+          fetchPriority={index === REST ? "auto" : "low"}
           sizes={sizes}
-          className={clsx("absolute inset-0 h-full w-full", index !== frame && "invisible")}
+          className={clsx("absolute inset-0 h-full w-full", index !== (playing ? frame : REST) && "invisible")}
         />
       ))}
-      <Image
-        src={wink}
-        alt=""
-        aria-hidden
-        loading="eager"
-        sizes={`${STAGE_MEDIA} 3vw, 5vw`}
-        className={clsx("absolute h-auto", !winking && "invisible")}
-        style={WINK_BOX}
-      />
+      {mounted && (
+        <Image
+          src={wink}
+          alt=""
+          aria-hidden
+          loading="eager"
+          sizes={`${STAGE_MEDIA} 3vw, 5vw`}
+          className={clsx("absolute h-auto", (!playing || !winking) && "invisible")}
+          style={WINK_BOX}
+        />
+      )}
     </div>
   );
 }
