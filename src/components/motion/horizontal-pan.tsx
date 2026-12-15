@@ -57,25 +57,25 @@ const TRACK_VARS = {
   "--sheet-mask": `linear-gradient(#000 0 0), url(${tearMask.src})`,
   "--sheet-mask-size": "calc(100% - var(--flap-w) + 1px) 100%, var(--flap-w) 100%",
   "--tear-mask": `url(${tearMask.src})`,
-  // The chef on the white page: width from his height (58dvh, at most 61vw on portrait screens) and the 1032x1194 frames; right edge 2dvh clear of the menu sheet's torn left edge (3.5dvh).
-  "--chef-w": "calc(min(58dvh, 61vw) * 1032 / 1194)",
-  "--chef-right": "5.5dvh",
+  // Use the same stable height as the paper when mobile toolbars slide in and out.
+  "--chef-w": "calc(min(58lvh, 61vw) * 1032 / 1194)",
+  "--chef-right": "5.5lvh",
 } as CSSProperties;
 
 type DecorMotion = "float" | "wiggle" | "spin" | "pulse";
 
-// Pieces on the white page: centre at `right` from the menu's left edge and `top` of the stage height, width in dvh; the three lowest sit just left of the chef.
+// Pieces on the white page: centre at `right` from the menu's left edge and `top` of the stage height, width in lvh; the three lowest sit just left of the chef.
 // `spin` is the rotation they drift through with the scroll; `motion` is their own loop.
 const APRON_DECOR = [
-  { image: decorStar, right: "6vw", top: "10%", width: "8dvh", spin: 20, motion: "pulse" },
-  { image: decorTomato, right: "17vw", top: "16%", width: "10dvh", spin: 30, motion: "spin" },
-  { image: decorSparkle, right: "24vw", top: "8%", width: "6dvh", spin: -15, motion: "pulse" },
-  { image: decorWave, right: "9vw", top: "29%", width: "13dvh", spin: -10, motion: "float" },
-  { image: decorShrimpPink, right: "24vw", top: "28%", width: "11dvh", spin: 18, motion: "wiggle" },
-  { image: cilantro, right: "31vw", top: "30%", width: "10dvh", spin: -18, motion: "wiggle" },
-  { image: decorOnionRing, right: "calc(var(--chef-right) + var(--chef-w) + 6dvh)", top: "56%", width: "9dvh", spin: 25, motion: "spin" },
-  { image: decorShrimpCoral, right: "calc(var(--chef-right) + var(--chef-w) + 13dvh)", top: "75%", width: "11dvh", spin: 22, motion: "wiggle" },
-  { image: onion, right: "calc(var(--chef-right) + var(--chef-w) + 22dvh)", top: "88%", width: "8dvh", spin: 30, motion: "wiggle" },
+  { image: decorStar, right: "6vw", top: "10%", width: "8lvh", spin: 20, motion: "pulse" },
+  { image: decorTomato, right: "17vw", top: "16%", width: "10lvh", spin: 30, motion: "spin" },
+  { image: decorSparkle, right: "24vw", top: "8%", width: "6lvh", spin: -15, motion: "pulse" },
+  { image: decorWave, right: "9vw", top: "29%", width: "13lvh", spin: -10, motion: "float" },
+  { image: decorShrimpPink, right: "24vw", top: "28%", width: "11lvh", spin: 18, motion: "wiggle" },
+  { image: cilantro, right: "31vw", top: "30%", width: "10lvh", spin: -18, motion: "wiggle" },
+  { image: decorOnionRing, right: "calc(var(--chef-right) + var(--chef-w) + 6lvh)", top: "56%", width: "9lvh", spin: 25, motion: "spin" },
+  { image: decorShrimpCoral, right: "calc(var(--chef-right) + var(--chef-w) + 13lvh)", top: "75%", width: "11lvh", spin: 22, motion: "wiggle" },
+  { image: onion, right: "calc(var(--chef-right) + var(--chef-w) + 22lvh)", top: "88%", width: "8lvh", spin: 30, motion: "wiggle" },
 ] as const satisfies readonly { image: StaticImageData; right: string; top: string; width: string; spin: number; motion: DecorMotion }[];
 
 // Seconds between the start of one piece's loop and the next, so they never move in step.
@@ -143,8 +143,9 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           panDistance = apronElement.getBoundingClientRect().width;
           tearTravel = ripElement.getBoundingClientRect().width;
           const scrollSpan = leadIn() + panSpan() + screenHeight * MENU_HOLD;
-          // 100lvh leaves room for the sticky stage even with both Chrome bars hidden.
-          runwayElement.style.height = `calc(100lvh + ${scrollSpan}px)`;
+          // The sticky paper and its runway must cover the largest viewport even
+          // while the browser hasn't updated dynamic viewport units mid-swipe.
+          runwayElement.style.height = `calc(var(--poster-h) + ${scrollSpan}px)`;
         };
         sizeRunway();
         const setTrackX = gsap.quickSetter(trackElement, "x", "px");
@@ -324,13 +325,13 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
 
   return (
     <div ref={root} className="relative z-1">
-      <div ref={runway} className="relative">
-        <div ref={stage} className="relative isolate motion-safe:sticky motion-safe:top-0 motion-safe:h-dvh motion-safe:overflow-x-clip">
+      <div ref={runway} className="relative motion-safe:[--poster-h:100lvh]">
+        <div ref={stage} className="relative isolate motion-safe:sticky motion-safe:top-0 motion-safe:h-(--poster-h) motion-safe:overflow-clip motion-safe:bg-paper">
           <div ref={track} className="relative motion-safe:h-full motion-safe:will-change-transform" style={TRACK_VARS}>
             <div ref={rip} className="relative motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:z-10 motion-safe:w-(--sheet-w) motion-safe:will-change-transform">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) translate-x-[1.6dvh] translate-y-[0.6dvh] opacity-50 [background-image:radial-gradient(circle,var(--color-ink)_0_34%,transparent_40%)] [background-size:5px_5px] [mask-image:var(--tear-mask)] [mask-repeat:no-repeat] [mask-size:100%_100%] motion-safe:block"
+                className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) translate-x-[1.6lvh] translate-y-[0.6lvh] opacity-50 [background-image:radial-gradient(circle,var(--color-ink)_0_34%,transparent_40%)] [background-size:5px_5px] [mask-image:var(--tear-mask)] [mask-repeat:no-repeat] [mask-size:100%_100%] motion-safe:block"
               />
               <div className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:overflow-clip motion-safe:[mask-image:var(--sheet-mask)] motion-safe:[mask-position:0_0,100%_0] motion-safe:[mask-repeat:no-repeat] motion-safe:[mask-size:var(--sheet-mask-size)]">
                 <div ref={sheetContent} className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:will-change-transform">

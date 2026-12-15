@@ -33,11 +33,12 @@ const ROLL_STEPS: FrameStep[] = [
   [REST, 170],
 ];
 
-export function WipeFoam({ active }: { active: boolean }) {
+export function WipeFoam({ animated, active }: { animated: boolean; active: boolean }) {
   const [frame, setFrame] = useState(REST);
 
   // Preload only the matching orientation's frames into cache so rendering one active layer avoids stacking 10 full-screen GPU surfaces.
   useEffect(() => {
+    if (!animated) return;
     const orientation = window.matchMedia("(orientation: portrait)");
     const warmFrames = () => {
       if (prefersReducedMotion()) return;
@@ -51,10 +52,10 @@ export function WipeFoam({ active }: { active: boolean }) {
     warmFrames();
     orientation.addEventListener("change", warmFrames);
     return () => orientation.removeEventListener("change", warmFrames);
-  }, []);
+  }, [animated]);
 
   useEffect(() => {
-    if (!active || prefersReducedMotion()) {
+    if (!animated || !active || prefersReducedMotion()) {
       return;
     }
     const foam = createChannel(setFrame);
@@ -65,9 +66,9 @@ export function WipeFoam({ active }: { active: boolean }) {
     };
     run();
     return () => foam.stop();
-  }, [active]);
+  }, [animated, active]);
 
-  const shown = active ? frame : REST;
+  const shown = animated && active ? frame : REST;
 
   return (
     <picture>

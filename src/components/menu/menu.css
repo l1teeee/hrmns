@@ -10,7 +10,7 @@
   isolation: isolate;
   display: grid;
   justify-items: center;
-  height: 100dvh;
+  height: var(--poster-h, 100dvh);
   overflow: hidden;
   color: #cf1714;
 }
@@ -98,7 +98,7 @@
     inset-block: 0;
     /* Tucked 1px under the poster so its shadow never shows through the join. */
     right: calc(100% - 1px);
-    width: 7dvh;
+    width: 7lvh;
     pointer-events: none;
     filter: drop-shadow(-3px 0 6px rgb(20 20 20 / 0.3));
   }
@@ -123,7 +123,8 @@
   position: relative;
   z-index: 1;
   width: min(100%, 192svh);
-  height: 100%;
+  /* The paper extends behind mobile toolbars, but the layout stays in view. */
+  height: 100dvh;
   container-type: inline-size;
 }
 

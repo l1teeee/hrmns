@@ -18,11 +18,13 @@ export function useFramePlayback(ref: RefObject<Element | null>) {
     let intersecting = false;
 
     const update = () => {
-      const enabled = !document.hidden && !motion.matches;
+      // Keep the stills on both posters until the mobile wipe has cleared.
+      const enabled = !document.hidden && !motion.matches && !sheet?.hasAttribute("data-wiping");
       const covered = sheet?.hasAttribute("data-covered") ?? false;
-      if (enabled && near && (reveal || !covered)) setMounted(true);
-      const exposed = reveal ? (!sheet || covered) && reveal.hasAttribute("data-inview") : !covered;
-      setVisible(enabled && intersecting && exposed && root.hasAttribute("data-ready"));
+      const currentPanel = !sheet || (reveal ? covered : !covered);
+      if (enabled && near && currentPanel) setMounted(true);
+      const revealed = !reveal || reveal.hasAttribute("data-inview");
+      setVisible(enabled && currentPanel && intersecting && revealed && root.hasAttribute("data-ready"));
     };
     const warm = new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting;
@@ -36,7 +38,7 @@ export function useFramePlayback(ref: RefObject<Element | null>) {
     view.observe(element);
     const changes = new MutationObserver(update);
     changes.observe(root, { attributeFilter: ["data-ready"] });
-    if (sheet) changes.observe(sheet, { attributeFilter: ["data-covered"] });
+    if (sheet) changes.observe(sheet, { attributeFilter: ["data-covered", "data-wiping"] });
     if (reveal) changes.observe(reveal, { attributeFilter: ["data-inview"] });
     motion.addEventListener("change", update);
     document.addEventListener("visibilitychange", update);

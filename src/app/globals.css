@@ -553,6 +553,35 @@ html {
   visibility: hidden;
 }
 
+/* The crest and sea move together. Hold from 65 to 110svh of the 175svh
+   transition, rounding outwards so the poster swap is fully underwater. */
+.wave-scroll {
+  animation: wave-pass ease-in-out both;
+  animation-timeline: scroll(root);
+  animation-range-start: 0px;
+}
+
+@keyframes wave-pass {
+  0%, 100% { transform: translateY(100%); }
+  37%, 63% { transform: translateY(0); }
+}
+
+@media (pointer: coarse), (width < 64rem) {
+  /* Let the water reveal a complete poster even after a fast swipe. */
+  .story-await {
+    animation: none;
+  }
+
+  /* Keep one printed edge and static grain instead of repainting full screens. */
+  #inicio .paper-edge-wide ~ .paper-edge-wide {
+    display: none;
+  }
+
+  #menu .paper-grain {
+    animation: none;
+  }
+}
+
 /* CSS loops keep running under sticky layers unless paused explicitly. */
 [data-covered] #inicio *,
 [data-motion-paused] *,
