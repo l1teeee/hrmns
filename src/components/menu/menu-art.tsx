@@ -54,7 +54,7 @@ export function MenuArt() {
 
   return (
     <>
-      <Reveal className="menu-poster-heading" rootMargin="0px -20% 0px 0px">
+      <Reveal className="menu-poster-heading" rootMargin="0px">
         <div className="menu-poster-heading-tilt">
           <MenuPrint glyph="bottomRays" className="menu-poster-header-left-rays menu-ink" />
           <h2 id="menu-title" className="menu-poster-title">

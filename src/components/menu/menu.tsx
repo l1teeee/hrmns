@@ -36,7 +36,7 @@ export function Menu() {
         <div className="menu-poster-board">
           <MenuHalftone variant="shoulder" />
           <MenuArt />
-          <Reveal className="menu-poster-index" rootMargin="0px -5% 0px 0px">
+          <Reveal className="menu-poster-index" rootMargin="0px">
             <MenuList />
             <div className="menu-poster-footer">
               <MenuPrint glyph="bottomRays" className="menu-poster-bottom-rays menu-ink" />

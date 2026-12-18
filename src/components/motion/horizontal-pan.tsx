@@ -248,17 +248,19 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
         visibility.observe(ripElement);
         visibility.observe(menuElement);
 
-        // Fetch the tear art once the page has loaded, then mount it while the water fully covers
-        // the screen, so its decode and raster never compete with the rising wave.
-        const preloadArt = () => {
+        // Once the page has loaded, fetch the tear art and start every lazy image in the track: inside the clipped stage, lazy images only load once on screen, too late for a fast swipe. The tear art mounts while the water fully covers the screen, so its decode and raster never compete with the rising wave.
+        const warmPanArt = () => {
           const art: [StaticImageData, string][] = [[wall, WALL_SIZES], [tearEdge, TEAR_EDGE_SIZES], [paperWhite, PAPER_WHITE_SIZES]];
           for (const [image, sizes] of art) {
             const { props } = getImageProps({ src: image, alt: "", fill: true, sizes });
             preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "low" });
           }
+          for (const image of trackElement.querySelectorAll("img")) {
+            image.loading = "eager";
+          }
         };
-        if (document.readyState === "complete") preloadArt();
-        else window.addEventListener("load", preloadArt, { once: true });
+        if (document.readyState === "complete") warmPanArt();
+        else window.addEventListener("load", warmPanArt, { once: true });
         const mountArtWhenCovered = () => {
           if (!sheet.hasAttribute("data-covered")) return;
           setNearby(true);
@@ -315,7 +317,7 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           resize.disconnect();
           window.removeEventListener("scroll", rememberScroll);
           covered.disconnect();
-          window.removeEventListener("load", preloadArt);
+          window.removeEventListener("load", warmPanArt);
           visibility.disconnect();
           ripElement.removeAttribute("data-motion-paused");
           menuElement.removeAttribute("data-motion-paused");
@@ -352,18 +354,18 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
               />
               <div className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:overflow-clip motion-safe:[mask-image:var(--sheet-mask)] motion-safe:[mask-position:0_0,100%_0] motion-safe:[mask-repeat:no-repeat] motion-safe:[mask-size:var(--sheet-mask-size)]">
                 <div ref={sheetContent} className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:will-change-transform">
-                  {nearby && <Image src={wall} alt="" fill sizes={WALL_SIZES} className="hidden object-cover motion-safe:block" />}
+                  {nearby && <Image src={wall} alt="" fill sizes={WALL_SIZES} className="hidden object-cover motion-safe:block" loading="eager" />}
                   <div ref={storyPanel} className="motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:right-(--flap-w) motion-safe:grid">
                     {story}
                   </div>
                 </div>
               </div>
               <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) motion-safe:block">
-                {nearby && <Image src={tearEdge} alt="" fill sizes={TEAR_EDGE_SIZES} className="object-fill" />}
+                {nearby && <Image src={tearEdge} alt="" fill sizes={TEAR_EDGE_SIZES} className="object-fill" loading="eager" />}
               </div>
             </div>
             <div ref={apron} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-(--apron-w) overflow-clip motion-safe:block">
-              {nearby && <Image src={paperWhite} alt="" fill sizes={PAPER_WHITE_SIZES} className="object-cover" />}
+              {nearby && <Image src={paperWhite} alt="" fill sizes={PAPER_WHITE_SIZES} className="object-cover" loading="eager" />}
               {APRON_DECOR.map(({ image, right, top, width }) => (
                 <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2 motion-safe:will-change-transform" style={{ right, top, width }}>
                   <div>
