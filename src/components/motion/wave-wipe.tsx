@@ -21,6 +21,8 @@ const RISE_SCREENS = 0.65;
 const MARKER_SCREENS = 0.1;
 export const DRAIN_SCREENS = 0.65;
 const TOTAL_SCREENS = 1 + MARKER_SCREENS + DRAIN_SCREENS;
+// Hide the hero halfway through the hold, when the opaque water is surely on screen and painted.
+const COVER_AT = RISE_SCREENS + (1 + MARKER_SCREENS - RISE_SCREENS) / 2;
 const DESKTOP = "(min-width: 64rem) and (pointer: fine)";
 
 // The water scene rises over the hero, holds briefly, then drains down uncovering the story from the top.
@@ -51,14 +53,18 @@ export function WaveWipe() {
         end: () => sheet.offsetHeight * (1 + DRAIN_SCREENS) + marker.offsetHeight,
       };
       const syncPanels = (time: number) => {
-        sheet.toggleAttribute("data-covered", time >= RISE_SCREENS);
+        sheet.toggleAttribute("data-covered", time >= COVER_AT);
         if (time >= 1 + MARKER_SCREENS) storyReveal.toggleAttribute("data-inview", true);
         if (!desktop) sheet.toggleAttribute("data-wiping", time > 0 && time < TOTAL_SCREENS);
       };
 
       // Keep the static mobile artwork mounted for reverse swipes. Where supported,
       // the browser moves it with the scroll, independently of the JS frame rate.
-      if (!desktop) wave.style.display = "block";
+      if (!desktop) {
+        wave.style.display = "block";
+        // Decode the phone water art up front, so the first swipe only has to rasterize it.
+        void Promise.all(Array.from(wave.querySelectorAll("img"), (image) => image.decode()));
+      }
       if (!desktop && CSS.supports("animation-timeline: scroll(root)") && CSS.supports("animation-range: 0px 1svh")) {
         wave.classList.add("wave-scroll");
         const sync = (self: ScrollTrigger) => syncPanels(self.progress * TOTAL_SCREENS);

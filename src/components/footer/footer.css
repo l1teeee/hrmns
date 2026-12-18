@@ -262,6 +262,10 @@
 }
 
 @media (max-width: 700px) {
+  .footer-artwork {
+    border-image-source: url("../../assets/footer/footer-paper-sm.webp");
+  }
+
   .site-footer {
     --footer-strip: 50px;
   }
@@ -295,5 +299,16 @@
   .footer-bottom p::before,
   .footer-bottom p::after {
     display: none;
+  }
+}
+
+/* Phones draw the footer sprites at about 100 CSS px, so they use half-size atlases. */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .footer-hand::before {
+    background-image: url("../../assets/footer/footer-hand-frames-sm.webp");
+  }
+
+  .footer-palm::before {
+    background-image: url("../../assets/footer/footer-palm-frames-sm.webp");
   }
 }

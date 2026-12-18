@@ -10,7 +10,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  height: 100dvh;
+  height: 100lvh;
 }
 
 @media (pointer: coarse) {

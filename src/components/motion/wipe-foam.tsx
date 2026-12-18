@@ -71,17 +71,23 @@ export function WipeFoam({ animated, active }: { animated: boolean; active: bool
   const shown = animated && active ? frame : REST;
 
   return (
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
-      <source media="(orientation: landscape)" srcSet={LANDSCAPE_FRAMES[shown].src} />
-      <Image
-        src={PORTRAIT_FRAMES[shown]}
-        alt=""
-        fill
-        unoptimized
-        loading="eager"
-        className="object-cover object-top"
-      />
-    </picture>
+    // The frames hold only the foam band: 401 of 1672 rows (portrait) and 301 of 941 rows (landscape).
+    // Size the band from the same cover scale as the full scene so the crest stays on the scene.
+    <div className="absolute inset-0 [container-type:size]">
+      <div className="absolute inset-x-0 top-0 portrait:h-[calc(max(100cqh,100cqw*1672/941)*401/1672)] landscape:h-[calc(max(100cqh,100cqw*941/1672)*301/941)]">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+          <source media="(orientation: landscape)" srcSet={LANDSCAPE_FRAMES[shown].src} />
+          <Image
+            src={PORTRAIT_FRAMES[shown]}
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            className="object-cover object-top"
+          />
+        </picture>
+      </div>
+    </div>
   );
 }

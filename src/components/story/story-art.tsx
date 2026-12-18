@@ -54,12 +54,12 @@ export function StoryArt() {
       {/* In portrait the band runs across the full bottom; in landscape only the bottom-left corner: the band is drawn at twice the box width so the curls read large, clipped at the box and faded out on the right. On wide screens it bleeds under the torn frame on the left and bottom. The band rolls (frames), heaves and drifts left only, so its right side never runs out. */}
       <div className="absolute bottom-0 left-0 w-full overflow-hidden stage:[mask-image:linear-gradient(to_right,#000_78%,transparent)] story-await motion-safe:animate-story-waves-in stage:[--bleed-x:max(var(--paper-inset),calc((100vw-(100svh-2*var(--paper-inset))*1723/882)/2))] stage:bottom-[calc(-1*var(--paper-inset)-4px)] stage:left-[calc(-1*var(--bleed-x)-1%)] stage:w-[calc(52%+var(--bleed-x)+1%)]">
         <div className="w-[120%] stage:w-[200%] motion-safe:animate-story-wave-drift">
-          <StoryWaves sizes="(min-aspect-ratio: 4/3) 66vw, 120vw" />
+          <StoryWaves sizes="(min-aspect-ratio: 4/3) 66vw, 106vw" />
         </div>
       </div>
       <StoryLayer layer={PHOTO_LAYER} />
       <div className="absolute left-[44.6%] top-[21.9%] w-[54.3%] stage:left-[44.9%] stage:top-[22.4%] stage:w-[45.7%] story-await motion-safe:animate-story-fish-in">
-        <StoryFish sizes="(min-aspect-ratio: 4/3) 29vw, 55vw" />
+        <StoryFish sizes="(min-aspect-ratio: 4/3) 26vw, 47vw" />
       </div>
       <StoryLayer layer={CITRUS_LAYER} />
     </div>

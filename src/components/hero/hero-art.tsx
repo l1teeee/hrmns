@@ -11,14 +11,14 @@ export function HeroArt() {
     <div className="absolute left-[53.5%] top-[59.5%] aspect-[1.216] w-[min(95.8cqw,calc(var(--stage-h)*0.4686))] -translate-x-1/2 stage:top-[5%] stage:left-[35%] stage:w-[65%] stage:translate-x-0">
       <HeroCloud />
       <div className="absolute left-[57.33%] top-[0.7%] w-[42.71%] motion-safe:[animation-delay:550ms] motion-safe:animate-hero-fish-in">
-        <FishAnimation sizes={`${STAGE_MEDIA} 28vw, 45vw`} />
+        <FishAnimation sizes={`${STAGE_MEDIA} 26vw, 38vw`} />
       </div>
       <div
         aria-hidden="true"
         className="absolute hidden left-[2%] top-[89%] h-[9%] w-[62%] bg-[radial-gradient(circle,rgb(20_20_20/0.85)_2.1px,transparent_2.6px)] bg-[length:6px_6px] motion-safe:[animation-delay:400ms] [mask-image:radial-gradient(closest-side,#000_65%,transparent)] motion-safe:animate-hero-shadow-in stage:block"
       />
       <div className="absolute left-[8.5%] top-[4%] w-[56.4%] origin-bottom motion-safe:[animation-delay:400ms] motion-safe:animate-hero-cart-in">
-        <ChefAnimation alt="Cocinero de Hermanos de Leche preparando refrescos en su carrito" sizes={`${STAGE_MEDIA} 37vw, 58vw`} />
+        <ChefAnimation alt="Cocinero de Hermanos de Leche preparando refrescos en su carrito" sizes={`${STAGE_MEDIA} 34vw, 50vw`} />
       </div>
       <div className="absolute -left-[6%] top-[4.3%] w-[25%] motion-safe:[animation-delay:250ms] motion-safe:animate-hero-sun-in stage:left-[6.59%] stage:top-[0.27%] stage:w-[21.81%]">
         <SunAnimation sizes={`${STAGE_MEDIA} 15vw, 23vw`} />

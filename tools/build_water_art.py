@@ -108,7 +108,8 @@ def build_roll_frames(source_file, out_prefix, band_share):
     def write_frame(image, index):
         image = fit_size(image, max_side)
         assert image.shape[:2] == scene_size
-        image[round(image.shape[0] * band_share):, :, 3] = 0
+        # Keep only the foam band; rows below it are the static scene. WipeFoam sizes the band from the scene's cover scale.
+        image = image[:round(image.shape[0] * band_share)]
         write(image, OUT_DIR / f"{out_prefix}-{index}.webp")
 
     write_frame(keyed_source.copy(), 0)

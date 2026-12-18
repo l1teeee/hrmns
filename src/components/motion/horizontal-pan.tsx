@@ -3,8 +3,9 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image, { type StaticImageData } from "next/image";
+import Image, { getImageProps, type StaticImageData } from "next/image";
 import { Children, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { preload } from "react-dom";
 import wall from "@/assets/hero/paper.webp";
 import decorStar from "@/assets/loader/decor/collage-2.webp";
 import decorShrimpCoral from "@/assets/loader/decor/collage-4.webp";
@@ -24,6 +25,9 @@ import { DRAIN_SCREENS } from "./wave-wipe";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const PAN_MEDIA = "(prefers-reduced-motion: no-preference)";
+const WALL_SIZES = "calc(100vw + 75vh)";
+const TEAR_EDGE_SIZES = "75vh";
+const PAPER_WHITE_SIZES = "calc(100vw + 21vh)";
 // Leave a short stretch at either end to read each poster and land on its anchor.
 const STORY_HOLD = 0.3;
 const MENU_HOLD = 0.35;
@@ -244,13 +248,25 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
         visibility.observe(ripElement);
         visibility.observe(menuElement);
 
-        // Give the tear art the entire wave and story to load, after the hero.
-        const warm = new IntersectionObserver(([entry]) => {
-          if (!entry.isIntersecting) return;
+        // Fetch the tear art once the page has loaded, then mount it while the water fully covers
+        // the screen, so its decode and raster never compete with the rising wave.
+        const preloadArt = () => {
+          const art: [StaticImageData, string][] = [[wall, WALL_SIZES], [tearEdge, TEAR_EDGE_SIZES], [paperWhite, PAPER_WHITE_SIZES]];
+          for (const [image, sizes] of art) {
+            const { props } = getImageProps({ src: image, alt: "", fill: true, sizes });
+            preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "low" });
+          }
+        };
+        if (document.readyState === "complete") preloadArt();
+        else window.addEventListener("load", preloadArt, { once: true });
+        const mountArtWhenCovered = () => {
+          if (!sheet.hasAttribute("data-covered")) return;
           setNearby(true);
-          warm.disconnect();
-        }, { rootMargin: "0px 0px -25%" });
-        warm.observe(runwayElement);
+          covered.disconnect();
+        };
+        const covered = new MutationObserver(mountArtWhenCovered);
+        covered.observe(sheet, { attributes: true, attributeFilter: ["data-covered"] });
+        mountArtWhenCovered();
 
         // Anchors and keyboard focus scroll to the position where their panel is fully visible.
         const scrollToPanelOf = (element: Element, behavior: ScrollBehavior) => {
@@ -298,7 +314,8 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           cancelAnimationFrame(initialScroll);
           resize.disconnect();
           window.removeEventListener("scroll", rememberScroll);
-          warm.disconnect();
+          covered.disconnect();
+          window.removeEventListener("load", preloadArt);
           visibility.disconnect();
           ripElement.removeAttribute("data-motion-paused");
           menuElement.removeAttribute("data-motion-paused");
@@ -335,20 +352,20 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
               />
               <div className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:overflow-clip motion-safe:[mask-image:var(--sheet-mask)] motion-safe:[mask-position:0_0,100%_0] motion-safe:[mask-repeat:no-repeat] motion-safe:[mask-size:var(--sheet-mask-size)]">
                 <div ref={sheetContent} className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:will-change-transform">
-                  {nearby && <Image src={wall} alt="" fill sizes="calc(100vw + 75vh)" className="hidden object-cover motion-safe:block" />}
+                  {nearby && <Image src={wall} alt="" fill sizes={WALL_SIZES} className="hidden object-cover motion-safe:block" />}
                   <div ref={storyPanel} className="motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:right-(--flap-w) motion-safe:grid">
                     {story}
                   </div>
                 </div>
               </div>
               <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) motion-safe:block">
-                {nearby && <Image src={tearEdge} alt="" fill sizes="75vh" className="object-fill" />}
+                {nearby && <Image src={tearEdge} alt="" fill sizes={TEAR_EDGE_SIZES} className="object-fill" />}
               </div>
             </div>
             <div ref={apron} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-(--apron-w) overflow-clip motion-safe:block">
-              {nearby && <Image src={paperWhite} alt="" fill sizes="calc(100vw + 21vh)" className="object-cover" />}
+              {nearby && <Image src={paperWhite} alt="" fill sizes={PAPER_WHITE_SIZES} className="object-cover" />}
               {APRON_DECOR.map(({ image, right, top, width }) => (
-                <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2" style={{ right, top, width }}>
+                <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2 motion-safe:will-change-transform" style={{ right, top, width }}>
                   <div>
                     <Image src={image} alt="" sizes="160px" className="block h-auto w-full [filter:drop-shadow(1px_3px_1px_#4f24294d)]" />
                   </div>
@@ -356,7 +373,7 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
               ))}
               <div
                 data-tear-chef
-                className="absolute right-(--chef-right) bottom-0 aspect-[1032/1194] w-(--chef-w) origin-bottom [filter:drop-shadow(1px_3px_1px_#4f24294d)]"
+                className="absolute right-(--chef-right) bottom-0 aspect-[1032/1194] w-(--chef-w) origin-bottom [filter:drop-shadow(1px_3px_1px_#4f24294d)] motion-safe:will-change-transform"
               >
                 {nearby && <TearChef mode={chefMode} />}
               </div>

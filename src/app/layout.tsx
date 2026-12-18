@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Baloo_2, Bangers, Inter_Tight, Kalam, Libre_Baskerville, Montserrat, Oswald } from "next/font/google";
+import { Anton, Bangers, Inter_Tight, Kalam, Oswald } from "next/font/google";
 import "./globals.css";
 import { Loader } from "@/components/loader/loader";
 
@@ -17,17 +17,6 @@ const oswald = Oswald({ subsets: ["latin"], weight: ["600", "700"], variable: "-
 
 const bangers = Bangers({ subsets: ["latin"], weight: "400", variable: "--font-bangers" });
 
-const libreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
-  weight: "700",
-  style: "italic",
-  variable: "--font-libre-baskerville",
-});
-
-const montserrat = Montserrat({ subsets: ["latin"], weight: "700", variable: "--font-montserrat" });
-
-const baloo = Baloo_2({ subsets: ["latin"], weight: "800", variable: "--font-baloo" });
-
 export const metadata: Metadata = {
   title: "Hermanos de Leche | Ceviches atrevidos",
   description: "Ceviches atrevidos en San Salvador, El Salvador. Frescos por fuera, calientes por dentro.",
@@ -41,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${interTight.variable} ${anton.variable} ${kalam.variable} ${oswald.variable} ${bangers.variable} ${libreBaskerville.variable} ${montserrat.variable} ${baloo.variable}`}
+      className={`${interTight.variable} ${anton.variable} ${kalam.variable} ${oswald.variable} ${bangers.variable}`}
     >
       <head>
         <noscript>
