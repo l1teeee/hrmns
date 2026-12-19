@@ -17,9 +17,28 @@ const oswald = Oswald({ subsets: ["latin"], weight: ["600", "700"], variable: "-
 
 const bangers = Bangers({ subsets: ["latin"], weight: "400", variable: "--font-bangers" });
 
+const title = "Hermanos de Leche | Ceviches atrevidos";
+const description = "Ceviches atrevidos en San Salvador, El Salvador. Frescos por fuera, calientes por dentro.";
+
 export const metadata: Metadata = {
-  title: "Hermanos de Leche | Ceviches atrevidos",
-  description: "Ceviches atrevidos en San Salvador, El Salvador. Frescos por fuera, calientes por dentro.",
+  metadataBase: new URL("https://hrmns.vercel.app"),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Hermanos de Leche",
+    locale: "es_SV",
+    title,
+    description,
+    images: [{
+      url: "/tigre-social.png",
+      type: "image/png",
+      width: 1080,
+      height: 1080,
+      alt: "Tigre rojo de Hermanos de Leche sobre fondo rosado",
+    }],
+  },
 };
 
 export default function RootLayout({
