@@ -15,7 +15,7 @@ export function MenuPaper() {
   return (
     <picture className="absolute inset-0 -z-10 block">
       <source media="(min-width: 64rem)" srcSet={wideSrcSet} />
-      <img {...imgProps} srcSet={tallSrcSet} alt="" className="block size-full object-cover" />
+      <img {...imgProps} srcSet={tallSrcSet} alt="" decoding="sync" className="block size-full object-cover" />
     </picture>
   );
 }

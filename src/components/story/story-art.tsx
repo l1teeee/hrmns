@@ -36,7 +36,7 @@ const CITRUS_LAYER: Layer = { src: citrus, box: "left-[21.7%] top-[59.4%] w-[39.
 function StoryLayer({ layer }: { layer: Layer }) {
   return (
     <div className={clsx("absolute", layer.box, layer.enter)}>
-      <Image src={layer.src} alt="" sizes={layer.sizes} className={clsx("block h-auto w-full max-w-none", layer.imageEnter)} />
+      <Image src={layer.src} alt="" decoding="sync" sizes={layer.sizes} className={clsx("block h-auto w-full max-w-none", layer.imageEnter)} />
     </div>
   );
 }

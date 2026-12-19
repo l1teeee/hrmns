@@ -15,7 +15,7 @@ export function StoryPaper() {
   return (
     <picture className="absolute inset-0 -z-20 block">
       <source media="(orientation: landscape)" srcSet={wideSrcSet} />
-      <img {...imgProps} srcSet={tallSrcSet} alt="" className="block size-full object-cover" />
+      <img {...imgProps} srcSet={tallSrcSet} alt="" decoding="sync" className="block size-full object-cover" />
     </picture>
   );
 }

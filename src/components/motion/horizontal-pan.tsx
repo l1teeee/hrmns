@@ -354,22 +354,23 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
               />
               <div className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:overflow-clip motion-safe:[mask-image:var(--sheet-mask)] motion-safe:[mask-position:0_0,100%_0] motion-safe:[mask-repeat:no-repeat] motion-safe:[mask-size:var(--sheet-mask-size)]">
                 <div ref={sheetContent} className="relative motion-safe:absolute motion-safe:inset-0 motion-safe:will-change-transform">
-                  {nearby && <Image src={wall} alt="" fill sizes={WALL_SIZES} className="hidden object-cover motion-safe:block" loading="eager" />}
+                  {/* Every image in the pan uses sync decoding: Chrome on Android draws async-decoded images (the next/image default) blank until decoded while the pan moves. */}
+                  {nearby && <Image src={wall} alt="" fill sizes={WALL_SIZES} className="hidden object-cover motion-safe:block" loading="eager" decoding="sync" />}
                   <div ref={storyPanel} className="motion-safe:absolute motion-safe:inset-y-0 motion-safe:left-0 motion-safe:right-(--flap-w) motion-safe:grid">
                     {story}
                   </div>
                 </div>
               </div>
               <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-(--flap-w) motion-safe:block">
-                {nearby && <Image src={tearEdge} alt="" fill sizes={TEAR_EDGE_SIZES} className="object-fill" loading="eager" />}
+                {nearby && <Image src={tearEdge} alt="" fill sizes={TEAR_EDGE_SIZES} className="object-fill" loading="eager" decoding="sync" />}
               </div>
             </div>
             <div ref={apron} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-(--apron-w) overflow-clip motion-safe:block">
-              {nearby && <Image src={paperWhite} alt="" fill sizes={PAPER_WHITE_SIZES} className="object-cover" loading="eager" />}
+              {nearby && <Image src={paperWhite} alt="" fill sizes={PAPER_WHITE_SIZES} className="object-cover" loading="eager" decoding="sync" />}
               {APRON_DECOR.map(({ image, right, top, width }) => (
                 <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2 motion-safe:will-change-transform" style={{ right, top, width }}>
                   <div>
-                    <Image src={image} alt="" sizes="160px" className="block h-auto w-full [filter:drop-shadow(1px_3px_1px_#4f24294d)]" />
+                    <Image src={image} alt="" decoding="sync" sizes="160px" className="block h-auto w-full [filter:drop-shadow(1px_3px_1px_#4f24294d)]" />
                   </div>
                 </div>
               ))}

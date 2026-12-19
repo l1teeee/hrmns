@@ -93,6 +93,7 @@ export function MenuArt() {
               alt={index === 0 ? "Dos cocineros sonríen detrás de la barra, listos para servir." : ""}
               sizes="(orientation: portrait) min(100vw, 50dvh), 51vw"
               fetchPriority="low"
+              decoding="sync"
             />
           ))}
           <svg ref={chefGeometry} aria-hidden="true" className="menu-caption-geometry" />

@@ -57,6 +57,7 @@ export function TearChef({ mode }: TearChefProps) {
           src={image}
           alt=""
           loading="eager"
+          decoding="sync"
           sizes="(min-width: 64rem) 32vw, 53vw"
           className={clsx("absolute inset-0 h-full w-full", index !== frame && "invisible")}
         />
