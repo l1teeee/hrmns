@@ -1,10 +1,30 @@
+/* One red crayon strip across the menu's bottom edge: it covers the boiling menu rim (.menu-poster::before in menu.css) and tears onto the shutter, so no join shows. */
 .menu-paper-passage {
-  --tear-height: clamp(2.5rem, 7svh, 6rem);
+  --rim-h: min(4.831vw, 8.671svh);
   position: relative;
-  height: var(--tear-height);
-  margin-block: calc(-.42 * var(--tear-height)) calc(-.25 * var(--tear-height));
-  background: url("../../assets/menu/menu-local-tear.webp") center / auto 100% repeat-x;
+  height: calc(2.6 * var(--rim-h));
+  margin-block: calc(-1.4 * var(--rim-h)) calc(-1.2 * var(--rim-h));
+  overflow-x: clip;
+  filter: drop-shadow(0 .5rem .6rem rgb(0 0 0 / .55));
   pointer-events: none;
+}
+
+.menu-paper-passage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/menu/menu-local-strip.webp") center / cover no-repeat;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .menu-paper-passage { --rim-h: 5lvh; }
+}
+
+/* Same stepped boil as the menu rim. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .menu-paper-passage::before {
+    animation: menu-rim-boil 0.6s steps(1, end) infinite;
+  }
 }
 
 .local-section {
@@ -96,12 +116,15 @@
   margin: 0;
 }
 
-.local-title::before {
-  content: "";
+.local-title-art {
   display: block;
-  aspect-ratio: 5 / 1;
-  background: #fff28b;
-  mask: url("../../assets/local/local-title.svg") center / contain no-repeat;
+  width: 100%;
+  height: auto;
+  color: #fff28b;
+}
+
+.local-shutter {
+  display: none;
 }
 
 .local-location {
@@ -249,13 +272,29 @@
   .local-location { grid-area: 2 / 2; align-self: start; }
 }
 
-/* Play once. Pausing the same timelines preserves the cut on re-entry. */
+/* Plays while the shutter is open and the stage is on screen; use-local-sequence.ts replays it after each storefront punch-in. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .local-runway { height: 380svh; }
+  .local-stage { position: sticky; top: 0; }
+  .local-shutter {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100lvh;
+    box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .7);
+    will-change: transform;
+  }
+  .local-shutter picture, .local-shutter img { display: block; width: 100%; height: 100%; }
+  .local-shutter img { object-fit: cover; object-position: 50% 100%; }
+
   .local-stage {
     --playback: paused;
     --feature-delay: calc(var(--collage-duration) + 200ms);
   }
-  .local-stage[data-inview] { --playback: running; }
+  .local-stage[data-playing] { --playback: running; }
 
   .local-card:nth-child(n + 5) {
     animation: local-card-cut 1ms steps(1, end) var(--delay) backwards var(--playback);
@@ -273,6 +312,11 @@
 
   .local-feature .local-photo {
     animation: local-punch-in 4s linear var(--feature-delay) both var(--playback);
+  }
+
+  /* One style flush without animations restarts the whole sequence (see use-local-sequence.ts). */
+  .local-stage[data-rewind] :is(.local-card, .local-collage, .local-feature, .local-photo, .local-title) {
+    animation: none;
   }
 }
 
@@ -330,7 +374,7 @@
 }
 
 @media (forced-colors: active) {
-  .local-title::before { display: none; }
+  .local-title-art { display: none; }
   .local-title span {
     position: static;
     display: block;

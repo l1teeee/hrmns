@@ -6,9 +6,10 @@ import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import Image from "next/image";
+import { DecorLayer } from "./decor-layer";
 import { EventArt, EventsTitle } from "./events-art";
 import { EventsGallery } from "./events-gallery";
-import { PIECES, type Piece } from "./events-layout";
+import { PIECES, TILE_SCREENS, pieceKey, type Piece } from "./events-layout";
 import { EVENT_PHOTOS } from "./events-media";
 import { tornClipPath } from "./torn-edge";
 import "./events.css";
@@ -23,7 +24,7 @@ function isInitialViewportPiece(piece: Piece): boolean {
   return (lx >= 0 && lx <= 100) || (px >= 0 && px <= 100);
 }
 
-function CollagePiece({ piece, preload }: { piece: Piece; preload: boolean }) {
+function CollagePiece({ piece, index, preload }: { piece: Piece; index: number; preload: boolean }) {
   const [x, y, width] = piece.landscape;
   const [portraitX, portraitY, portraitWidth] = piece.portrait;
   const media = piece.kind === "photo" ? EVENT_PHOTOS[piece.photo] : undefined;
@@ -36,11 +37,12 @@ function CollagePiece({ piece, preload }: { piece: Piece; preload: boolean }) {
         "--x": `${x}%`, "--y": `${y}%`, "--w": width,
         "--px": `${portraitX}%`, "--py": `${portraitY}%`, "--pw": portraitWidth,
         "--r": `${piece.r}deg`,
+        "--i": index, "--depth": (index % 3) - 1,
       } as CSSProperties}
     >
       <div
         className="events-paper"
-        data-frame={piece.kind === "photo" ? piece.frame : undefined}
+        data-frame={piece.kind === "art" ? undefined : piece.frame}
         data-art={piece.kind === "art" ? piece.art : undefined}
         style={{ aspectRatio: piece.ratio, clipPath: piece.torn ? tornClipPath(piece.torn.seed, piece.torn.edges) : undefined }}
       >
@@ -60,6 +62,7 @@ function CollagePiece({ piece, preload }: { piece: Piece; preload: boolean }) {
             />
           </div>
         ) : null}
+        {piece.kind === "slot" && <div className="events-slot"><span>foto</span></div>}
         {piece.kind === "art" && <EventArt art={piece.art} />}
         <span aria-hidden="true" className="events-grain paper-grain" />
       </div>
@@ -83,10 +86,38 @@ function Bolt({ flipped }: { flipped?: boolean }) {
   );
 }
 
+function CollageTile({ copy, preload, onOpenGallery }: { copy: boolean; preload: boolean; onOpenGallery: () => void }) {
+  return (
+    <div className="events-tile" data-copy={copy ? "" : undefined} aria-hidden={copy || undefined}>
+      <DecorLayer layer="under" />
+      {PIECES.map((piece, index) => (
+        <CollagePiece key={pieceKey(piece)} piece={piece} index={index} preload={preload && !copy} />
+      ))}
+      <DecorLayer layer="over" />
+      <div className="events-lockup">
+        {copy ? (
+          <p className="events-title"><EventsTitle /></p>
+        ) : (
+          <h2 className="events-title" id="events-title">
+            <span className="sr-only">Eventos</span>
+            <EventsTitle />
+          </h2>
+        )}
+        <p className="events-subtitle">
+          <Bolt />
+          <span>Amigos y hermanos</span>
+          <Bolt flipped />
+        </p>
+        <button type="button" aria-haspopup="dialog" tabIndex={copy ? -1 : undefined} className="events-cta" onClick={onOpenGallery}>Ver eventos</button>
+      </div>
+    </div>
+  );
+}
+
 export function EventsCollage({ active, preload = active }: { active: boolean; preload?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<Draggable | null>(null);
+  const panToRef = useRef<((x: number) => void) | null>(null);
   const galleryRef = useRef<HTMLDialogElement>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
 
@@ -101,68 +132,71 @@ export function EventsCollage({ active, preload = active }: { active: boolean; p
     const media = gsap.matchMedia();
     media.add({ always: "all", touch: "(pointer: coarse)", reduce: "(prefers-reduced-motion: reduce)" }, ({ conditions }) => {
       const touch = conditions?.touch;
-      const bounds = () => {
-        const horizontal = stage.clientWidth;
-        const vertical = touch ? 0 : stage.clientHeight * .3;
-        return { minX: -horizontal, maxX: horizontal, minY: -vertical, maxY: vertical };
+      const portraitQuery = window.matchMedia("(max-aspect-ratio: 1/1)");
+      const tileWidth = () => canvas.offsetWidth * (portraitQuery.matches ? TILE_SCREENS.portrait : TILE_SCREENS.landscape);
+      let wrapX = gsap.utils.wrap(-tileWidth(), 0);
+      const panTo = (x: number) => {
+        gsap.set(canvas, { x: wrapX(x) });
       };
-      const [drag] = Draggable.create(canvas, {
+      const proxy = document.createElement("div");
+      const [drag] = Draggable.create(proxy, {
         trigger: stage,
-        type: touch ? "x" : "x,y",
-        bounds: bounds(),
+        type: "x",
         allowNativeTouchScrolling: true,
         minimumMovement: touch ? 24 : 3,
         dragClickables: false,
-        edgeResistance: 1,
         inertia: !conditions?.reduce,
+        onPress() {
+          gsap.set(proxy, { x: gsap.getProperty(canvas, "x") });
+          this.update();
+        },
+        onDrag() {
+          panTo(this.x);
+        },
+        onThrowUpdate() {
+          panTo(this.x);
+        },
       });
-      dragRef.current = drag;
-      const observer = new ResizeObserver(() => drag.applyBounds(bounds()));
+      panToRef.current = panTo;
+      const observer = new ResizeObserver(() => {
+        wrapX = gsap.utils.wrap(-tileWidth(), 0);
+        panTo(Number(gsap.getProperty(canvas, "x")));
+      });
       observer.observe(stage);
 
       return () => {
         observer.disconnect();
         drag.kill();
-        dragRef.current = null;
+        panToRef.current = null;
       };
     });
     return () => media.revert();
   }, { scope: stageRef, dependencies: [active], revertOnUpdate: true });
 
   function onCanvasKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const drag = dragRef.current;
+    const panTo = panToRef.current;
     const canvas = canvasRef.current;
-    if (!drag || !canvas || event.target !== event.currentTarget) return;
+    if (!panTo || !canvas || event.target !== event.currentTarget) return;
 
     const step = 150;
-    let x = drag.x;
-    let y = drag.y;
+    const x = Number(gsap.getProperty(canvas, "x"));
+    let nextX: number;
     switch (event.key) {
       case "ArrowLeft":
-        x += step;
+        nextX = x + step;
         break;
       case "ArrowRight":
-        x -= step;
-        break;
-      case "ArrowUp":
-        if (drag.minY === drag.maxY) return;
-        y += step;
-        break;
-      case "ArrowDown":
-        if (drag.minY === drag.maxY) return;
-        y -= step;
+        nextX = x - step;
         break;
       case "Home":
-        x = 0;
-        y = 0;
+        nextX = 0;
         break;
       default:
         return;
     }
     event.preventDefault();
     gsap.killTweensOf(canvas);
-    gsap.set(canvas, { x, y });
-    drag.update(true);
+    panTo(nextX);
   }
 
   function openGallery() {
@@ -191,20 +225,13 @@ export function EventsCollage({ active, preload = active }: { active: boolean; p
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="38" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </svg>
-        <div ref={canvasRef} className="events-canvas">
-          {PIECES.map((piece) => <CollagePiece key={piece.kind === "photo" ? piece.photo : piece.art} piece={piece} preload={preload} />)}
-          <div className="events-lockup">
-            <h2 className="events-title" id="events-title">
-              <span className="sr-only">Eventos</span>
-              <EventsTitle />
-            </h2>
-            <p className="events-subtitle">
-              <Bolt />
-              <span>Amigos y hermanos</span>
-              <Bolt flipped />
-            </p>
-            <button type="button" aria-haspopup="dialog" className="events-cta" onClick={openGallery}>Ver eventos</button>
-          </div>
+        <div
+          ref={canvasRef}
+          className="events-canvas"
+          style={{ "--tile-landscape": `${TILE_SCREENS.landscape * 100}%`, "--tile-portrait": `${TILE_SCREENS.portrait * 100}%` } as CSSProperties}
+        >
+          <CollageTile copy={false} preload={preload} onOpenGallery={openGallery} />
+          <CollageTile copy preload={false} onOpenGallery={openGallery} />
         </div>
       </div>
       <EventsGallery ref={galleryRef} open={galleryOpen} onClose={() => setGalleryOpen(false)} />

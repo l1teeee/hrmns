@@ -1,4 +1,6 @@
 import type { StaticImageData } from "next/image";
+import posterEspecial from "@/assets/events/poster-especial.webp";
+import posterLobby from "@/assets/events/poster-lobby.webp";
 import afterTable from "@/assets/local/after-table.webp";
 import brothers from "@/assets/local/brothers.webp";
 import ceviche from "@/assets/local/ceviche.webp";
@@ -39,4 +41,6 @@ export const EVENT_PHOTOS: readonly EventMedia[] = [
   { kind: "image", src: tigerGarland, alt: "Guirnalda de tigres" },
   { kind: "image", src: sidewalkSign, alt: "Letrero en la acera: ceviches atrevidos" },
   { kind: "image", src: framedPosters, alt: "Afiches enmarcados en la pared del local" },
+  { kind: "image", src: posterLobby, alt: "Afiche del evento Hnos en Lobby, sábado 16 de noviembre" },
+  { kind: "image", src: posterEspecial, alt: "Afiche del Especial de los Hermanos, miércoles 30 de abril" },
 ];

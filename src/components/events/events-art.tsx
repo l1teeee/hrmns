@@ -55,6 +55,16 @@ export function EventArt({ art }: { art: Art }) {
           </g>
         </svg>
       );
+    case "ticket":
+      return (
+        <svg viewBox="0 0 250 100" aria-hidden="true" className="events-ticket">
+          <line x1="70" y1="6" x2="70" y2="94" className="events-ticket-perf" />
+          <text x="35" y="50" textAnchor="middle" dominantBaseline="middle" transform="rotate(-90 35 50)" className="events-ticket-stub">Nº 000567</text>
+          <text x="160" y="26" textAnchor="middle" className="events-ticket-kicker">Admite uno</text>
+          <text x="160" y="68" textAnchor="middle" className="events-ticket-name">HNOS</text>
+          <text x="160" y="88" textAnchor="middle" className="events-ticket-kicker">Ceviches atrevidos</text>
+        </svg>
+      );
     case "sunburst":
       return null;
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image, { type StaticImageData } from "next/image";
 import afterTable from "@/assets/local/after-table.webp";
 import barSetup from "@/assets/local/bar-setup.webp";
@@ -27,7 +27,10 @@ import tigerShirt from "@/assets/local/tiger-shirt.webp";
 import tiradito from "@/assets/local/tiradito.webp";
 import tiraditoCloseup from "@/assets/local/tiradito-closeup.webp";
 import tostadas from "@/assets/local/tostadas.webp";
+import { LocalShutter } from "./local-shutter";
+import { LocalTitleArt } from "./local-title-art";
 import { LocationInfo } from "./location-info";
+import { useLocalSequence } from "./use-local-sequence";
 import "./local.css";
 
 type Card = {
@@ -70,77 +73,64 @@ const CUT_STEP_MS = 60;
 const COLLAGE_DURATION_MS = (CARDS.length - 1) * CUT_STEP_MS + 450;
 
 export function Local() {
+  const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    let visible = false;
-    const syncPlayback = () => setInView(visible && !document.hidden);
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPlayback();
-    });
-    observer.observe(stage);
-    document.addEventListener("visibilitychange", syncPlayback);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", syncPlayback);
-    };
-  }, []);
+  const shutterRef = useRef<HTMLDivElement>(null);
+  useLocalSequence({ runway: runwayRef, stage: stageRef, shutter: shutterRef });
 
   return (
     <section id="local" aria-labelledby="local-title" className="local-section">
-      <div
-        ref={stageRef}
-        data-inview={inView ? "" : undefined}
-        className="local-stage"
-        style={{ "--collage-duration": `${COLLAGE_DURATION_MS}ms` } as CSSProperties}
-      >
-        <div aria-hidden="true" className="local-collage">
-          {CARDS.map(({ landscape, portrait, scale, angle, photo }, index) => (
-            <div
-              key={index}
-              className="local-card"
-              style={{
-                "--x": `${landscape[0]}%`,
-                "--y": `${landscape[1]}%`,
-                "--portrait-x": `${portrait[0]}%`,
-                "--portrait-y": `${portrait[1]}%`,
-                "--scale": scale,
-                "--angle": `${angle}deg`,
-                "--delay": `${index * CUT_STEP_MS}ms`,
-              } as CSSProperties}
-            >
-              <Image
-                src={photo}
-                alt=""
-                fill
-                sizes="(max-aspect-ratio: 1/1) 52vw, 35vw"
-                className="local-photo"
-              />
-            </div>
-          ))}
+      <div ref={runwayRef} className="local-runway">
+        <div
+          ref={stageRef}
+          className="local-stage"
+          style={{ "--collage-duration": `${COLLAGE_DURATION_MS}ms` } as CSSProperties}
+        >
+          <div aria-hidden="true" className="local-collage">
+            {CARDS.map(({ landscape, portrait, scale, angle, photo }, index) => (
+              <div
+                key={index}
+                className="local-card"
+                style={{
+                  "--x": `${landscape[0]}%`,
+                  "--y": `${landscape[1]}%`,
+                  "--portrait-x": `${portrait[0]}%`,
+                  "--portrait-y": `${portrait[1]}%`,
+                  "--scale": scale,
+                  "--angle": `${angle}deg`,
+                  "--delay": `${index * CUT_STEP_MS}ms`,
+                } as CSSProperties}
+              >
+                <Image
+                  src={photo}
+                  alt=""
+                  fill
+                  sizes="(max-aspect-ratio: 1/1) 52vw, 35vw"
+                  className="local-photo"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="local-feature">
+            <Image
+              src={storefront}
+              alt="Fachada nocturna de Hermanos de Leche"
+              fill
+              placeholder="blur"
+              sizes="(max-aspect-ratio: 1/1) 90vw, 54vh"
+              className="local-photo"
+            />
+          </div>
+
+          <h2 className="local-title" id="local-title">
+            <LocalTitleArt className="local-title-art" />
+            <span className="sr-only">El local de los hermanos</span>
+          </h2>
+
+          <LocationInfo />
+          <LocalShutter ref={shutterRef} />
         </div>
-
-        <div className="local-feature">
-          <Image
-            src={storefront}
-            alt="Fachada nocturna de Hermanos de Leche"
-            fill
-            placeholder="blur"
-            sizes="(max-aspect-ratio: 1/1) 90vw, 54vh"
-            className="local-photo"
-          />
-        </div>
-
-        <h2 className="local-title" id="local-title">
-          <span className="sr-only">El local de los hermanos</span>
-        </h2>
-
-        <LocationInfo />
       </div>
     </section>
   );

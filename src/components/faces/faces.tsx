@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import faceA from "@/assets/faces/face-a.png";
 import faceB from "@/assets/faces/face-b.png";
 import paper from "@/assets/faces/paper.png";
 import { EventsCollage } from "@/components/events/events";
 import "./faces.css";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type Phase = "faces" | "events";
 
@@ -19,6 +24,7 @@ const SHUFFLE_STEP_MS = 180;
 const HIDDEN_PATTERNS: number[][] = [[], [5, 6, 9], [2, 11, 12], [8, 13, 14], [], [0, 7, 10], [3, 4, 15], [1, 9, 14]];
 
 export function Faces() {
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [phase, setPhase] = useState<Phase>("faces");
@@ -65,10 +71,28 @@ export function Faces() {
     return () => window.clearTimeout(timer);
   }, [phase]);
 
+  // Feeds --scroll (0 to 1) to the events pieces so they drift at different depths while the section passes.
+  useGSAP(() => {
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    if (!section || !stage) {
+      throw new Error("Faces needs its section and stage to be mounted.");
+    }
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(stage, { "--scroll": 0 }, {
+        "--scroll": 1,
+        ease: "none",
+        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+      });
+    });
+    return () => media.revert();
+  }, { scope: sectionRef });
+
   const hidden = HIDDEN_PATTERNS[step];
 
   return (
-    <section id="eventos" aria-labelledby="faces-title" data-phase={phase} className="faces-section">
+    <section ref={sectionRef} id="eventos" aria-labelledby="faces-title" data-phase={phase} className="faces-section">
       <div ref={stageRef} className="faces-stage">
         <h2 className="sr-only" id="faces-title">Los hermanos</h2>
         <Image src={paper} alt="" fill sizes="100vw" className="faces-paper" />
