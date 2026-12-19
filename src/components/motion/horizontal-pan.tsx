@@ -248,7 +248,7 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
         visibility.observe(ripElement);
         visibility.observe(menuElement);
 
-        // Once the page has loaded, fetch the tear art and start every lazy image in the track: inside the clipped stage, lazy images only load once on screen, too late for a fast swipe. The tear art mounts while the water fully covers the screen, so its decode and raster never compete with the rising wave.
+        // While the loader covers the page, fetch the tear art and start every lazy image in the track: inside the clipped stage, lazy images only load once on screen, too late for a fast swipe. Window load, and so the loader, waits for them. The tear art mounts while the water fully covers the screen, so its decode and raster never compete with the rising wave.
         const warmPanArt = () => {
           const art: [StaticImageData, string][] = [[wall, WALL_SIZES], [tearEdge, TEAR_EDGE_SIZES], [paperWhite, PAPER_WHITE_SIZES]];
           for (const [image, sizes] of art) {
@@ -259,8 +259,7 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
             image.loading = "eager";
           }
         };
-        if (document.readyState === "complete") warmPanArt();
-        else window.addEventListener("load", warmPanArt, { once: true });
+        warmPanArt();
         const mountArtWhenCovered = () => {
           if (!sheet.hasAttribute("data-covered")) return;
           setNearby(true);
@@ -317,7 +316,6 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
           resize.disconnect();
           window.removeEventListener("scroll", rememberScroll);
           covered.disconnect();
-          window.removeEventListener("load", warmPanArt);
           visibility.disconnect();
           ripElement.removeAttribute("data-motion-paused");
           menuElement.removeAttribute("data-motion-paused");
@@ -367,8 +365,9 @@ export function HorizontalPan({ children }: HorizontalPanProps) {
             </div>
             <div ref={apron} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-(--apron-w) overflow-clip motion-safe:block">
               {nearby && <Image src={paperWhite} alt="" fill sizes={PAPER_WHITE_SIZES} className="object-cover" loading="eager" decoding="sync" />}
+              {/* Phones show only the chef: the garnish layers push the pan past the GPU memory budget on high-DPR screens. */}
               {APRON_DECOR.map(({ image, right, top, width }) => (
-                <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2 motion-safe:will-change-transform" style={{ right, top, width }}>
+                <div key={`${right}-${top}`} data-tear-garnish className="absolute translate-x-1/2 -translate-y-1/2 motion-safe:will-change-transform pointer-coarse:hidden" style={{ right, top, width }}>
                   <div>
                     <Image src={image} alt="" decoding="sync" sizes="160px" className="block h-auto w-full [filter:drop-shadow(1px_3px_1px_#4f24294d)]" />
                   </div>

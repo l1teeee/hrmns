@@ -19,7 +19,8 @@ export function Story() {
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-10 opacity-45 mix-blend-overlay" />
+      {/* The blended full-screen grain makes Android Chrome drop tiles during the pan; phones skip it. */}
+      <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-10 opacity-45 mix-blend-overlay pointer-coarse:hidden" />
       <PaperFrame tone="pink" still />
     </section>
   );

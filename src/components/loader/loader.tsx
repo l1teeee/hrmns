@@ -25,31 +25,12 @@ function framePriority(index: number): Pick<ImageProps, "preload" | "loading" | 
 
 type Phase = "loading" | "leaving" | "gone";
 
-function isPageReload() {
-  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-  return navigation?.type === "reload";
-}
-
+// Covers the page on every visit with six flipbook scenes played in a row, then marks the document ready so the hero entrance starts on its first frame while this screen fades out. It leaves once the sequence has ended and the page (including the pan art started below the fold) and fonts are loaded, or MAX_WAIT_MS after the navigation start. It renders on the server too, so the page never shows before it.
 export function Loader() {
-  // Navigation type is fixed for this document. The server renders no loader.
-  const reload = useSyncExternalStore(() => () => {}, isPageReload, () => false);
-
-  useEffect(() => {
-    if (!isPageReload()) {
-      document.documentElement.dataset.ready = "true";
-    }
-  }, []);
-
-  return reload ? <ReloadLoader /> : null;
-}
-
-// Covers the page after a reload with six flipbook scenes played in a row, then marks the document ready so the
-// hero entrance starts on its first frame while this screen fades out. It leaves once the sequence has ended and the
-// page and fonts are loaded (or MAX_WAIT_MS after the navigation start).
-function ReloadLoader() {
   const [phase, setPhase] = useState<Phase>("loading");
-  const [still] = useState(prefersReducedMotion);
-  const [frame, setFrame] = useState(still ? LOADER_FRAMES.length - 1 : 0);
+  const still = useSyncExternalStore(() => () => {}, prefersReducedMotion, () => false);
+  const [frame, setFrame] = useState(0);
+  const shownFrame = still ? LOADER_FRAMES.length - 1 : frame;
 
   useEffect(() => {
     let cancelled = false;
@@ -101,7 +82,7 @@ function ReloadLoader() {
     return null;
   }
 
-  const activeFrame = LOADER_FRAMES[frame];
+  const activeFrame = LOADER_FRAMES[shownFrame];
 
   return (
     <div
@@ -122,7 +103,7 @@ function ReloadLoader() {
         ))}
       </div>
       <div className="relative aspect-square w-[min(37vw,27svh,12.6rem)]">
-        {LOADER_FRAMES.map(({ image }, index) => (!still || index === frame) && (
+        {LOADER_FRAMES.map(({ image }, index) => (!still || index === shownFrame) && (
           <Image
             key={image.src}
             src={image}
@@ -130,7 +111,7 @@ function ReloadLoader() {
             aria-hidden
             sizes="min(37vw, 27svh, 12.6rem)"
             {...framePriority(index)}
-            className={clsx("absolute inset-0 h-full w-full", index !== frame && "invisible")}
+            className={clsx("absolute inset-0 h-full w-full", index !== shownFrame && "invisible")}
           />
         ))}
       </div>

@@ -46,8 +46,9 @@ export function Menu() {
             </div>
           </Reveal>
         </div>
-        {/* Starts 1px in: blended over the poster anti-aliased left edge during the pan, the grain draws a dark hairline. */}
-        <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-y-0 right-0 left-px z-10 opacity-45 mix-blend-overlay motion-safe:animate-story-grain" />
+        {/* Starts 1px in: blended over the poster anti-aliased left edge during the pan, the grain draws a dark hairline.
+            Phones skip it: the blended full-screen grain makes Android Chrome drop tiles during the pan. */}
+        <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-y-0 right-0 left-px z-10 opacity-45 mix-blend-overlay motion-safe:animate-story-grain pointer-coarse:hidden" />
       </section>
     </div>
   );
