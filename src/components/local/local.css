@@ -275,7 +275,8 @@
 /* Plays while the shutter is open and the stage is on screen; use-local-sequence.ts replays it after each storefront punch-in. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .local-runway { height: 380svh; }
-  .local-stage { position: sticky; top: 0; }
+  /* Pinned: fill the large viewport so a collapsed mobile URL bar never uncovers the black section below. */
+  .local-stage { position: sticky; top: 0; min-height: 100lvh; }
   .local-shutter {
     position: absolute;
     z-index: 3;
